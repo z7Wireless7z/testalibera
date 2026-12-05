@@ -411,6 +411,15 @@ button{cursor:pointer}
 .ed-title::placeholder,.ed-body::placeholder{color:var(--ink-faint)}
 .ed-body{width:100%;min-height:130px;border:1px solid var(--line);background:var(--surface);border-radius:13px;padding:12px 13px;font-size:15px;line-height:1.55;resize:vertical}
 .ed-body:focus{outline:none;border-color:var(--violet);box-shadow:0 0 0 3px var(--violet-soft)}
+.share-card{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:16px;margin-bottom:10px}
+.share-top{display:flex;align-items:center;gap:14px}
+.share-top .mi{font-size:24px;width:32px;text-align:center}
+.share-top b{display:block;font-family:var(--display);font-size:17px;font-weight:700}
+.share-top small{font-size:13px;color:var(--ink-faint)}
+.share-link{margin:12px 0 10px;padding:10px 12px;border-radius:11px;background:var(--sunk);font-size:14px;font-weight:600;color:var(--ink);word-break:break-all;-webkit-user-select:all;user-select:all}
+.share-btns{display:flex;gap:8px}
+.share-btns .btn{flex:1}
+.share-note{margin:10px 2px 0;font-size:12.5px;line-height:1.45;color:var(--ink-faint)}
 .menu-row{display:flex;align-items:center;gap:14px;width:100%;text-align:left;background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:16px;margin-bottom:10px;color:var(--ink);position:relative}
 .menu-row .mi{font-size:24px;width:32px;text-align:center}
 .menu-row .mt{flex:1;min-width:0}
@@ -931,7 +940,7 @@ body.res-open .toast{bottom:auto;top:calc(14px + env(safe-area-inset-top, 0px))}
 
     <footer>
       <div class="quote" id="quote"></div>
-      <div class="stamp">TestaLibera · versione 47 · tutto resta su questo dispositivo</div>
+      <div class="stamp">TestaLibera · versione 48 · tutto resta su questo dispositivo</div>
     </footer>
   </section>
 
@@ -1597,6 +1606,7 @@ body.res-open .toast{bottom:auto;top:calc(14px + env(safe-area-inset-top, 0px))}
         <div class="hbody">
           <p>In alto a destra ci sono due tasti: la <b>cartella gialla</b> (i Completati) e i <b>tre puntini ⋮</b>, il menu. Nel menu trovi:</p>
           <ul>
+            <li><b>Condividi l'app</b>: il link di TestaLibera da mandare a chi vuoi. <b>Copia link</b> lo copia, <b>Condividi…</b> apre il menu del telefono (WhatsApp, email…). Chi lo apre con Chrome tocca ⋮ e poi "Installa app": avrà la sua app, vuota. I tuoi dati non partono mai.</li>
             <li><b>Guida</b>: questa pagina, con la spiegazione di ogni parte.</li>
             <li><b>Backup</b>: salva, manda e ripristina i tuoi dati.</li>
             <li><b>Layout</b>: i colori dell'app.</li>
@@ -1952,6 +1962,12 @@ body.res-open .toast{bottom:auto;top:calc(14px + env(safe-area-inset-top, 0px))}
     <div class="sheet-body">
       <button class="menu-row" id="mGuida"><span class="mi">📖</span><span class="mt"><b>Guida</b><small>come funziona ogni parte dell'app</small></span><span class="mc">›</span></button>
       <button class="menu-row" id="mBackup"><span class="mi">💾</span><span class="mt"><b>Backup</b><small id="mBackupSub">salva, manda e ripristina i tuoi dati</small></span><span class="badge-dot menu-dot" id="mBackupDot" hidden></span><span class="mc">›</span></button>
+      <div class="share-card">
+        <div class="share-top"><span class="mi">📲</span><span class="mt"><b>Condividi l'app</b><small>manda il link a chi vuoi</small></span></div>
+        <div class="share-link" id="shareUrl"></div>
+        <div class="share-btns"><button class="btn btn-quiet" id="shareCopy">📋 Copia link</button><button class="btn btn-primary" id="shareSend" hidden>Condividi…</button></div>
+        <p class="share-note">Chi apre il link con <b>Chrome</b> tocca i tre puntini ⋮ e poi <b>"Installa app"</b>. Avrà la sua TestaLibera <b>vuota</b>: i tuoi dati restano solo sul tuo telefono.</p>
+      </div>
       <button class="menu-row" id="mLayout"><span class="mi">🎨</span><span class="mt"><b>Layout</b><small>colori e modalità chiaro / scuro</small></span><span class="mc">›</span></button>
     </div>
   </div>
@@ -4186,6 +4202,20 @@ function openMenu(){
 }
 $("mGuida").onclick=()=>{closeSheet("menuSheet");openHelp();};
 $("mBackup").onclick=()=>{closeSheet("menuSheet");renderSettings();$("expText").hidden=true;$("impPasteBox").hidden=true;openSheet("setSheet");};
+// ---------- condividi l'app ----------
+const APP_URL="https://z7wireless7z.github.io/testalibera/";
+function appUrl(){return /github\.io$/.test(location.hostname)?location.origin+location.pathname.replace(/index\.html$/,""):APP_URL;}
+$("shareUrl").textContent=appUrl();
+if(navigator.share) $("shareSend").hidden=false;
+$("shareCopy").onclick=()=>{
+  const u=appUrl(), ok=()=>toast("Link copiato ✓ Incollalo dove vuoi");
+  const fallback=()=>{try{const r=document.createRange();r.selectNodeContents($("shareUrl"));const sel=getSelection();sel.removeAllRanges();sel.addRange(r);document.execCommand("copy");ok();}catch(e){toast("Tieni premuto il link e scegli Copia");}};
+  try{navigator.clipboard.writeText(u).then(ok,fallback);}catch(e){fallback();}
+};
+$("shareSend").onclick=async()=>{
+  try{await navigator.share({title:"TestaLibera",text:"Ti consiglio TestaLibera: appunti, cose da fare, abitudini e liste, tutto sul telefono. Aprilo con Chrome e tocca ⋮ → Installa app.",url:appUrl()});}
+  catch(e){if(!(e&&e.name==="AbortError"))$("shareCopy").click();}
+};
 $("mLayout").onclick=()=>{closeSheet("menuSheet");renderLayout();openSheet("layoutSheet");};
 document.querySelectorAll("[data-go]").forEach(b=>b.onclick=()=>{
   const d=$(b.dataset.go); d.open=true; d.scrollIntoView({behavior:"smooth",block:"start"});
