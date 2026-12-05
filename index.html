@@ -118,6 +118,20 @@ button{cursor:pointer}
 .arch-count{font-family:var(--display);font-size:11px;font-weight:700;color:var(--gold-ink);background:var(--gold-chip);min-width:18px;height:18px;border-radius:9px;display:flex;align-items:center;justify-content:center;padding:0 5px}
 .badge-dot{position:absolute;top:6px;right:6px;width:8px;height:8px;border-radius:50%;background:var(--amber);border:2px solid var(--surface)}
 .pulse{margin:12px 0 0;font-size:14px;color:var(--ink-soft)}
+.pulse-row{display:flex;align-items:flex-start;gap:10px}
+.pulse-row .pulse{flex:1;min-width:0}
+.hv-btn{flex-shrink:0;margin-top:8px;background:var(--surface);border:1px solid var(--line-strong);border-radius:99px;padding:6px 11px;font-family:var(--display);font-weight:600;font-size:12.5px;color:var(--ink);white-space:nowrap}
+.chip.born{background:transparent;border:1px dashed var(--line-strong);color:var(--ink-faint);font-weight:500}
+/* Home a riquadri */
+#homeSecs.boxes .home-sec{background:var(--surface);border:1.5px solid var(--line);border-radius:16px;padding:0 12px 12px;margin-top:12px}
+#homeSecs.boxes .home-sec>.sec{margin:0;padding:14px 22px 12px 0;cursor:pointer;position:relative}
+#homeSecs.boxes .home-sec>.sec::after{content:"▾";position:absolute;right:0;top:50%;transform:translateY(-50%);color:var(--ink-faint);font-size:14px}
+#homeSecs.boxes .home-sec.closed>.sec::after{content:"▸"}
+#homeSecs.boxes .home-sec.closed{padding-bottom:0}
+#homeSecs.boxes .home-sec.closed>*:not(.sec):not(.sec-handle){display:none}
+#homeSecs.boxes .home-sec .row,#homeSecs.boxes .home-sec .capture,#homeSecs.boxes .home-sec .now>*{background:var(--paper)}
+#homeSecs.boxes .home-sec[data-hs="chiudi"]{padding:0;border:none;background:transparent}
+#homeSecs.boxes .close-card{margin:0}
 .pulse b{color:var(--ink);font-weight:600}
 
 /* sections */
@@ -848,7 +862,7 @@ body.res-open .toast{bottom:auto;top:calc(14px + env(safe-area-inset-top, 0px))}
 
   <!-- OGGI -->
   <section id="v-oggi" class="view">
-    <p class="pulse" id="pulse"></p>
+    <div class="pulse-row"><p class="pulse" id="pulse"></p><button class="hv-btn" id="homeViewBtn" aria-label="Cambia vista della Home"></button></div>
     <div class="ex-banner" id="exBanner" hidden>
       <span>Qui vedi alcuni esempi per capire come funziona.</span>
       <button id="exRemove">Rimuovi esempi</button>
@@ -917,7 +931,7 @@ body.res-open .toast{bottom:auto;top:calc(14px + env(safe-area-inset-top, 0px))}
 
     <footer>
       <div class="quote" id="quote"></div>
-      <div class="stamp">TestaLibera · versione 46 · tutto resta su questo dispositivo</div>
+      <div class="stamp">TestaLibera · versione 47 · tutto resta su questo dispositivo</div>
     </footer>
   </section>
 
@@ -1382,7 +1396,11 @@ body.res-open .toast{bottom:auto;top:calc(14px + env(safe-area-inset-top, 0px))}
           <h5>Prossimi 7 giorni</h5>
           <p>Uno sguardo veloce alla settimana che arriva, giorno per giorno. Per vedere più in là, tocca "Calendario ›".</p>
           <div class="tip"><b>Consiglio</b> Non lasciare la Cattura piena per giorni: più cresce, più torna a pesarti in testa. Svuotala ogni sera, bastano pochi minuti.</div>
-                  <h5>Sposta le sezioni</h5>
+                  <h5>Vista normale o a riquadri</h5>
+          <p>In alto a destra nella Home c'è il tasto <b>"▦ Vista a riquadri"</b>. Ogni sezione diventa un riquadro separato. <b>Tocca il titolo</b> di un riquadro per chiuderlo (vedi solo il titolo) o riaprirlo: così tieni aperte solo le sezioni che ti servono. Con <b>"☰ Vista normale"</b> torni alla Home di sempre.</p>
+          <h5>Quando l'hai scritta</h5>
+          <p>Ogni cosa da fare mostra quando l'hai scritta, per esempio <b>"✎ scritto ieri"</b> o <b>"✎ scritto ven 28 nov"</b>. Vale anche per quelle che avevi già. Negli appunti compare solo se è diversa dalla data dell'appunto.</p>
+          <h5>Sposta le sezioni</h5>
           <p>Puoi decidere tu l'ordine della Home. <b>Tieni premuto il titolo</b> di una sezione (per esempio "Adesso" o "Appunti") finché il telefono vibra: le sezioni si stringono e diventano dei riquadri. <b>Trascina</b> in su o in giù e lascia. L'ordine resta salvato. Si spostano anche "Cattura", "In programma oggi", "Prossimi 7 giorni" e il riquadro "Chiudi la giornata".</p>
           <h5>Cose ferme da una settimana ⚠</h5>
           <p>Se una cosa da fare resta lì <b>7 giorni o più</b> senza che tu la faccia, il suo titolo diventa <b>rosso e lampeggia</b>, con la scritta "⚠ ferma da N giorni". Si conta dalla sua data (se l'ha) oppure dal giorno in cui l'hai scritta (se non ha data). Per farla smettere: falla e spuntala, spostala a un altro giorno, oppure cancellala se non serve più.</p>
@@ -2360,6 +2378,11 @@ function itemRow(it,opt){
     if(late>=7){row.classList.add("stale");meta.push(`<span class="chip stale">⚠ ferma da ${late} giorni</span>`);}
   }
   if(it.id===S.focusId) meta.push('<span class="chip focus">in Adesso</span>');
+  // quando l'ho scritta
+  if(!opt.virtual&&it.createdAt){
+    const cd=ymd(new Date(it.createdAt));
+    if(it.task||it.date!==cd) meta.push(`<span class="chip born">✎ scritto ${esc(dayLabel(cd).toLowerCase())}</span>`);
+  }
   if(opt.virtual) meta.push(`<span class="chip">↻ si ripete${it.time?" · "+esc(it.time):""}</span>`);
   else if(it.date&&opt.showDate!==false){
     const late=it.task&&!it.done&&it.date<t;
@@ -3504,6 +3527,23 @@ function applyHomeOrder(){
   HOME_SECS.forEach(k=>{if(!order.includes(k))order.push(k);});
   order.forEach(k=>{const el=box.querySelector(`:scope > [data-hs="${k}"]`);if(el)box.appendChild(el);});
 }
+function applyHomeView(){
+  const box=$("homeSecs"), b=$("homeViewBtn"); if(!box||!b) return;
+  const boxes=S.homeView==="riquadri";
+  box.classList.toggle("boxes",boxes);
+  const closed=S.homeClosed||{};
+  box.querySelectorAll(":scope > .home-sec").forEach(el=>el.classList.toggle("closed",boxes&&!!closed[el.dataset.hs]));
+  b.textContent=boxes?"☰ Vista normale":"▦ Vista a riquadri";
+}
+function setupHomeView(){
+  applyHomeView();
+  $("homeViewBtn").onclick=()=>{S.homeView=S.homeView==="riquadri"?"lista":"riquadri";save();applyHomeView();
+    toast(S.homeView==="riquadri"?"Home a riquadri: tocca un titolo per aprirlo o chiuderlo":"Home normale");};
+  $("homeSecs").querySelectorAll(":scope > .home-sec > .sec").forEach(h=>h.addEventListener("click",e=>{
+    if(S.homeView!=="riquadri"||e.target.closest("button,a")) return;
+    const k=h.parentElement.dataset.hs; S.homeClosed=S.homeClosed||{}; S.homeClosed[k]=!S.homeClosed[k]; save(); applyHomeView();
+  }));
+}
 function setupHomeDrag(){
   applyHomeOrder();
   enableDragSort($("homeSecs"),".home-sec",".sec,.sec-handle",(from,to)=>{
@@ -4330,7 +4370,7 @@ function autoWeek(){
 }
 if(!new URLSearchParams(location.search).get("azione")) setTimeout(autoWeek,700);
 document.addEventListener("visibilitychange",()=>{if(!document.hidden){renderBanner();setTimeout(autoWeek,500);}});
-setupHomeDrag();
+setupHomeDrag(); setupHomeView();
 // ===== Benvenuto =====
 (function(){
   const v=$("obView"), steps=[...v.querySelectorAll(".ob-step")], dots=[...$("obDots").children];
