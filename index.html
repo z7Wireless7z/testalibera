@@ -300,13 +300,24 @@ button{cursor:pointer}
 /* tab bar + fab */
 .tabbar{position:fixed;left:0;right:0;bottom:0;background:var(--surface);border-top:1px solid var(--line);padding:6px 8px calc(6px + env(safe-area-inset-bottom, 0px));z-index:40}
 .tabbar-in{display:flex;max-width:560px;margin:0 auto}
-.tab{flex:1;min-width:0;background:none;border:none;display:flex;flex-direction:column;align-items:center;gap:2px;padding:4px 0;font-family:var(--display);font-size:10.5px;font-weight:600;color:var(--ink-faint)}
-.tab-ico{width:42px;height:30px;border-radius:15px;display:flex;align-items:center;justify-content:center;transition:background .2s}
+.tab{position:relative;flex:1;min-width:0;background:none;border:none;display:flex;flex-direction:column;align-items:center;gap:2px;padding:4px 0;font-family:var(--display);font-size:10.5px;font-weight:600;color:var(--ink-faint)}
+.tab-ico{position:relative;z-index:1;width:42px;height:30px;border-radius:15px;display:flex;align-items:center;justify-content:center;transition:transform .35s cubic-bezier(.3,1.6,.5,1),color .3s}
 .tab[aria-current="page"]{color:var(--ink)}
 /* il logo dell'app (la testa con i fogli) sul tasto Home */
 .tab-logo{height:26px;width:auto;aspect-ratio:546/598;display:block;opacity:.7;transition:opacity .2s}
 .tab[aria-current="page"] .tab-logo{opacity:1}
-.tab[aria-current="page"] .tab-ico{background:var(--amber-soft);color:var(--ember)}
+/* "Lampadina": la sezione scelta si ingrandisce e si illumina di arancione fluo, come se avesse una luce sotto */
+.tab-lbl{position:relative;z-index:1;transition:color .3s,font-size .3s}
+.tab::before{content:"";position:absolute;left:-6px;right:-6px;bottom:-6px;height:84px;pointer-events:none;opacity:0;z-index:0;
+  background:radial-gradient(ellipse 55% 100% at 50% 100%,rgba(255,106,0,.9),rgba(255,106,0,.5) 30%,rgba(255,106,0,.16) 58%,transparent 78%)}
+.tab[aria-current="page"]::before{animation:tl-accendi .6s ease-out forwards}
+.tab[aria-current="page"] .tab-ico{transform:scale(1.4) translateY(-3px);color:#FFB15C;filter:drop-shadow(0 0 3px #FF6A00) drop-shadow(0 0 8px #FF6A00)}
+.tab[aria-current="page"] .tab-logo{filter:drop-shadow(0 0 4px #FF6A00) drop-shadow(0 0 9px rgba(255,106,0,.8))}
+.tab[aria-current="page"] .tab-lbl{color:#FFB15C;font-size:11.5px;text-shadow:0 0 6px #FF6A00,0 0 14px #FF6A00}
+:root[data-tl="light"] .tab[aria-current="page"] .tab-ico{color:#fff}
+:root[data-tl="light"] .tab[aria-current="page"] .tab-lbl{color:#fff;text-shadow:0 0 5px #FF5A00,0 0 10px #FF5A00,0 0 16px #FF5A00}
+@keyframes tl-accendi{0%{opacity:0}15%{opacity:.9}25%{opacity:.3}40%{opacity:1}55%{opacity:.75}100%{opacity:1}}
+@media (prefers-reduced-motion:reduce){.tab[aria-current="page"]::before{animation:none;opacity:1}}
 /* quaderno: una pagina per ogni giorno */
 .qd-mode button{font-size:13px;padding:9px 4px;gap:5px}
 .qd-nav{display:flex;align-items:center;gap:8px;margin-top:12px}
@@ -887,7 +898,7 @@ body.res-open .toast{bottom:auto;top:calc(14px + env(safe-area-inset-top, 0px))}
     </div>
 
     <footer>
-      <div class="stamp">TestaLibera · versione 51 · tutto resta su questo dispositivo</div>
+      <div class="stamp">TestaLibera · versione 52 · tutto resta su questo dispositivo</div>
     </footer>
   </section>
 
@@ -967,11 +978,11 @@ body.res-open .toast{bottom:auto;top:calc(14px + env(safe-area-inset-top, 0px))}
 
 <nav class="tabbar" aria-label="Sezioni">
   <div class="tabbar-in">
-    <button class="tab" data-tab="oggi"><span class="tab-ico"><img class="tab-logo" id="tabLogo" alt="" aria-hidden="true"></span>Home</button>
-    <button class="tab" data-tab="cal"><span class="tab-ico"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15.5" rx="2.5"/><path d="M3.5 10h17"/><path d="M8 3v4M16 3v4"/><path d="M7.5 14h2M11 14h2M14.5 14h2M7.5 17h2M11 17h2"/></svg></span>Impegni</button>
-    <button class="tab" data-tab="appunti"><span class="tab-ico"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3h9l4 4v14H6z"/><path d="M14 3v5h5"/><path d="M9 13h7M9 17h5"/></svg></span>Appunti</button>
-    <button class="tab" data-tab="liste"><span class="tab-ico"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="4" width="5" height="5" rx="1.2"/><path d="M5.3 16.4l1.4 1.4 2.6-2.8"/><path d="M12.5 6.5H20M12.5 16.5H20"/></svg></span>Liste</button>
-    <button class="tab" data-tab="abit"><span class="tab-ico"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M8.5 12.2l2.4 2.4 4.6-4.8"/></svg></span>Abitudini</button>
+    <button class="tab" data-tab="oggi"><span class="tab-ico"><img class="tab-logo" id="tabLogo" alt="" aria-hidden="true"></span><span class="tab-lbl">Home</span></button>
+    <button class="tab" data-tab="cal"><span class="tab-ico"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15.5" rx="2.5"/><path d="M3.5 10h17"/><path d="M8 3v4M16 3v4"/><path d="M7.5 14h2M11 14h2M14.5 14h2M7.5 17h2M11 17h2"/></svg></span><span class="tab-lbl">Impegni</span></button>
+    <button class="tab" data-tab="appunti"><span class="tab-ico"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3h9l4 4v14H6z"/><path d="M14 3v5h5"/><path d="M9 13h7M9 17h5"/></svg></span><span class="tab-lbl">Appunti</span></button>
+    <button class="tab" data-tab="liste"><span class="tab-ico"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="4" width="5" height="5" rx="1.2"/><path d="M5.3 16.4l1.4 1.4 2.6-2.8"/><path d="M12.5 6.5H20M12.5 16.5H20"/></svg></span><span class="tab-lbl">Liste</span></button>
+    <button class="tab" data-tab="abit"><span class="tab-ico"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M8.5 12.2l2.4 2.4 4.6-4.8"/></svg></span><span class="tab-lbl">Abitudini</span></button>
   </div>
 </nav>
 
@@ -1301,6 +1312,7 @@ body.res-open .toast{bottom:auto;top:calc(14px + env(safe-area-inset-top, 0px))}
           <p>Se a un elemento dai una <b>data</b>, compare in <b>Impegni</b>. Puoi cambiare tutto quando vuoi: un appunto può diventare una cosa da fare, e viceversa.</p>
           <h5>Le cinque sezioni (barra in basso)</h5>
           <ul>
+            <li>La sezione dove sei si riconosce subito: nella barra in basso si ingrandisce e si illumina di <b>arancione</b>, come se avesse una lampadina sotto.</li>
             <li><b>Home</b> (il tasto con il logo dell'app, la testa con i fogli che volano): un grande foglio dove scrivi al volo quello che ti viene in mente.</li>
             <li><b>Appunti</b>: tutto quello che hai scritto, in ordine.</li>
             <li><b>Impegni</b> (l'icona del calendario): le cose con una data, giorno per giorno, e "Chiudi la giornata" per la sera.</li>
@@ -1911,7 +1923,7 @@ body.res-open .toast{bottom:auto;top:calc(14px + env(safe-area-inset-top, 0px))}
         <div class="status" id="stStatus"><i></i><span></span></div>
         <p id="stLast" style="margin:8px 0 0"></p>
         <p id="stProt" style="margin:6px 0 0;font-size:13px" hidden></p>
-        <p style="margin:6px 0 0;font-size:12px;color:var(--ink-faint)">Versione 51</p>
+        <p style="margin:6px 0 0;font-size:12px;color:var(--ink-faint)">Versione 52</p>
       </div>
       <div class="card">
         <h4>Fai un backup</h4>
