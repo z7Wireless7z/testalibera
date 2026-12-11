@@ -768,7 +768,7 @@ footer .quote{font-size:13px;color:var(--ink-soft);font-style:italic;max-width:3
 .home-sheet .capture{flex:1}
 .home-sheet .capture textarea{min-height:200px;max-height:none;line-height:30px;padding:0;
   background-image:linear-gradient(to bottom, transparent 29px, var(--line) 29px, var(--line) 30px);background-size:100% 30px;background-attachment:local}
-.home-sheet .cap-foot{border-top:none;margin-top:10px;padding-top:0}
+.home-sheet .cap-foot{border-top:none}
 #v-cal .wk-banner,#v-cal .eve-banner{margin:4px 0 14px}
 .dump-ta{width:100%;min-height:46vh;resize:none;background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:14px;font:inherit;font-size:16px;line-height:1.7;color:var(--ink)}
 .dump-ta:focus{outline:2px solid var(--violet);outline-offset:1px}
@@ -872,19 +872,19 @@ body.res-open .toast{bottom:auto;top:calc(14px + env(safe-area-inset-top, 0px))}
       <div class="cap-top"><label class="cap-label" for="capInput">Cosa ti è venuto in mente?</label><button type="button" class="mic-btn" id="capMic" aria-label="Detta con la voce" title="Detta con la voce" hidden>🎤 <span>Detta</span></button></div>
       <textarea id="capInput" rows="3" placeholder="Scrivi qui. Esempio: domani alle 9 riunione cantiere" autocomplete="off" enterkeyhint="enter"></textarea>
       <div class="cap-hint" id="capHint" hidden></div>
+      <div class="cap-foot">
+        <div class="cap-type" role="group" aria-label="Cosa stai scrivendo?">
+          <button type="button" data-ct="task" aria-pressed="true">✓ Impegno</button>
+          <button type="button" data-ct="note" aria-pressed="false">📝 Annota</button>
+        </div>
+        <button class="cap-btn" id="capBtn">Cattura</button>
+      </div>
     </div>
     <button class="dump-open" id="dumpOpen"><span class="ico">🧠</span><span><b>Svuota la testa</b><small>Hai tanti pensieri? Scrivili tutti di getto, poi li smisti.</small></span></button>
-    <div class="cap-foot">
-      <div class="cap-type" role="group" aria-label="Cosa stai scrivendo?">
-        <button type="button" data-ct="task" aria-pressed="true">✓ Impegno</button>
-        <button type="button" data-ct="note" aria-pressed="false">📝 Annota</button>
-      </div>
-      <button class="cap-btn" id="capBtn">Cattura</button>
-    </div>
     </div>
 
     <footer>
-      <div class="stamp">TestaLibera · versione 49 · tutto resta su questo dispositivo</div>
+      <div class="stamp">TestaLibera · versione 50 · tutto resta su questo dispositivo</div>
     </footer>
   </section>
 
@@ -1320,12 +1320,12 @@ body.res-open .toast{bottom:auto;top:calc(14px + env(safe-area-inset-top, 0px))}
           <p>La Home è <b>un grande foglio a righe</b>: serve solo a scrivere al volo quello che ti passa per la testa. Non c'è altro, così non ti distrai.</p>
           <ul>
             <li><b>In alto</b>: il foglio dove scrivi.</li>
-            <li><b>Sotto</b>: il tasto <b>"🧠 Svuota la testa"</b>, che apri quando hai tanti pensieri insieme.</li>
-            <li><b>In fondo</b>: i tasti <b>✓ Impegno</b> e <b>📝 Annota</b> e il bottone viola <b>Cattura</b>.</li>
+            <li><b>In fondo al foglio</b>: i tasti <b>✓ Impegno</b> e <b>📝 Annota</b> e il bottone viola <b>Cattura</b>.</li>
+            <li><b>Sotto il foglio</b>: il tasto <b>"🧠 Svuota la testa"</b>, che apri quando hai tanti pensieri insieme.</li>
           </ul>
           <p>Le cose con una data, quelle in ritardo e "Chiudi la giornata" sono nella sezione <b>Impegni</b> (l'icona del calendario nella barra in basso). Gli appunti sono in <b>Appunti</b>.</p>
           <h5>Cattura</h5>
-          <p>In fondo alla Home, sotto "Svuota la testa", ci sono due bottoni: <b>✓ Impegno</b> e <b>📝 Annota</b>. Scegli cosa stai scrivendo e poi tocca <b>Cattura</b>: la cosa finisce già nel posto giusto. L'app si ricorda l'ultima scelta che hai fatto.</p>
+          <p>In fondo al foglio, dentro, ci sono due bottoni: <b>✓ Impegno</b> e <b>📝 Annota</b>. Scegli cosa stai scrivendo e poi tocca <b>Cattura</b>: la cosa finisce già nel posto giusto. L'app si ricorda l'ultima scelta che hai fatto.</p>
           <p>Il posto dove <b>butti dentro tutto al volo</b>: un'idea, una cosa da ricordare, un impegno. Scrivi e tocca <b>Cattura</b>, senza pensare a dove metterlo. Il tasto Invio della tastiera va a capo.</p>
           <ul>
             <li>Quello che scrivi qui diventa una cosa da fare.</li>
@@ -1908,7 +1908,7 @@ body.res-open .toast{bottom:auto;top:calc(14px + env(safe-area-inset-top, 0px))}
         <div class="status" id="stStatus"><i></i><span></span></div>
         <p id="stLast" style="margin:8px 0 0"></p>
         <p id="stProt" style="margin:6px 0 0;font-size:13px" hidden></p>
-        <p style="margin:6px 0 0;font-size:12px;color:var(--ink-faint)">Versione 49</p>
+        <p style="margin:6px 0 0;font-size:12px;color:var(--ink-faint)">Versione 50</p>
       </div>
       <div class="card">
         <h4>Fai un backup</h4>
@@ -2578,7 +2578,7 @@ function renderOggi(){
 }
 // il foglio della Cattura riempie lo schermo: i tasti in fondo restano sopra la barra
 function fitSheet(){
-  const t=$("capInput"), v=$("v-oggi"), foot=document.querySelector(".home-sheet .cap-foot"), bar=document.querySelector(".tabbar");
+  const t=$("capInput"), v=$("v-oggi"), foot=document.querySelector(".home-sheet .dump-open"), bar=document.querySelector(".tabbar");
   if(!t||!v||v.hidden||!foot||!bar||document.activeElement===t) return;
   t.style.minHeight="";
   const free=window.innerHeight-bar.offsetHeight-12-(foot.getBoundingClientRect().bottom+window.scrollY);
