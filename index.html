@@ -304,15 +304,16 @@ button{cursor:pointer}
 .tab-ico{position:relative;z-index:1;width:42px;height:30px;border-radius:15px;display:flex;align-items:center;justify-content:center;transition:transform .35s cubic-bezier(.3,1.6,.5,1),color .3s}
 .tab[aria-current="page"]{color:var(--ink)}
 /* il logo dell'app (la testa con i fogli) sul tasto Home */
-.tab-logo{height:26px;width:auto;aspect-ratio:546/598;display:block;opacity:.7;transition:opacity .2s}
-.tab[aria-current="page"] .tab-logo{opacity:1}
+.tab-logo{height:28px;width:auto;aspect-ratio:546/598;display:block}
+.tab-art{width:28px;height:28px;display:block;overflow:visible}
+/* icone di carta: quelle delle sezioni dove non sei sono più spente */
+.tab:not([aria-current="page"]) .tab-ico{filter:saturate(.6) opacity(.8)}
 /* "Lampadina": la sezione scelta si ingrandisce e si illumina di arancione fluo, come se avesse una luce sotto */
 .tab-lbl{position:relative;z-index:1;transition:color .3s,font-size .3s}
 .tab::before{content:"";position:absolute;left:-6px;right:-6px;bottom:-6px;height:84px;pointer-events:none;opacity:0;z-index:0;
   background:radial-gradient(ellipse 55% 100% at 50% 100%,rgba(255,106,0,.9),rgba(255,106,0,.5) 30%,rgba(255,106,0,.16) 58%,transparent 78%)}
 .tab[aria-current="page"]::before{animation:tl-accendi .6s ease-out forwards}
-.tab[aria-current="page"] .tab-ico{transform:scale(1.4) translateY(-3px);color:#FFB15C;filter:drop-shadow(0 0 3px #FF6A00) drop-shadow(0 0 8px #FF6A00)}
-.tab[aria-current="page"] .tab-logo{filter:drop-shadow(0 0 4px #FF6A00) drop-shadow(0 0 9px rgba(255,106,0,.8))}
+.tab[aria-current="page"] .tab-ico{transform:scale(1.35) translateY(-3px);color:#FFB15C;filter:drop-shadow(0 0 3px #FF6A00) drop-shadow(0 0 8px rgba(255,106,0,.85))}
 .tab[aria-current="page"] .tab-lbl{color:#FFB15C;font-size:11.5px;text-shadow:0 0 6px #FF6A00,0 0 14px #FF6A00}
 :root[data-tl="light"] .tab[aria-current="page"] .tab-ico{color:#fff}
 :root[data-tl="light"] .tab[aria-current="page"] .tab-lbl{color:#fff;text-shadow:0 0 5px #FF5A00,0 0 10px #FF5A00,0 0 16px #FF5A00}
@@ -853,6 +854,14 @@ body.res-open .toast{bottom:auto;top:calc(14px + env(safe-area-inset-top, 0px))}
 </style>
 </head>
 <body>
+<!-- colori di carta delle icone della barra (stesso stile del logo) -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false"><defs>
+<linearGradient id="tlp1" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#F8E8CA"/><stop offset="1" stop-color="#EBCB9F"/></linearGradient>
+<linearGradient id="tlp2" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#F2CFA3"/><stop offset="1" stop-color="#E1AC81"/></linearGradient>
+<linearGradient id="tlp3" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#EFB393"/><stop offset="1" stop-color="#DC9277"/></linearGradient>
+<linearGradient id="tlp4" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#E8A088"/><stop offset="1" stop-color="#D07C66"/></linearGradient>
+<filter id="tlsh" x="-20%" y="-20%" width="140%" height="140%"><feDropShadow dx="0.8" dy="1.4" stdDeviation="1" flood-color="#5a2e18" flood-opacity=".35"/></filter>
+</defs></svg>
 
 
 <div class="app">
@@ -898,7 +907,7 @@ body.res-open .toast{bottom:auto;top:calc(14px + env(safe-area-inset-top, 0px))}
     </div>
 
     <footer>
-      <div class="stamp">TestaLibera · versione 52 · tutto resta su questo dispositivo</div>
+      <div class="stamp">TestaLibera · versione 53 · tutto resta su questo dispositivo</div>
     </footer>
   </section>
 
@@ -979,10 +988,10 @@ body.res-open .toast{bottom:auto;top:calc(14px + env(safe-area-inset-top, 0px))}
 <nav class="tabbar" aria-label="Sezioni">
   <div class="tabbar-in">
     <button class="tab" data-tab="oggi"><span class="tab-ico"><img class="tab-logo" id="tabLogo" alt="" aria-hidden="true"></span><span class="tab-lbl">Home</span></button>
-    <button class="tab" data-tab="cal"><span class="tab-ico"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15.5" rx="2.5"/><path d="M3.5 10h17"/><path d="M8 3v4M16 3v4"/><path d="M7.5 14h2M11 14h2M14.5 14h2M7.5 17h2M11 17h2"/></svg></span><span class="tab-lbl">Impegni</span></button>
-    <button class="tab" data-tab="appunti"><span class="tab-ico"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3h9l4 4v14H6z"/><path d="M14 3v5h5"/><path d="M9 13h7M9 17h5"/></svg></span><span class="tab-lbl">Appunti</span></button>
-    <button class="tab" data-tab="liste"><span class="tab-ico"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="4" width="5" height="5" rx="1.2"/><path d="M5.3 16.4l1.4 1.4 2.6-2.8"/><path d="M12.5 6.5H20M12.5 16.5H20"/></svg></span><span class="tab-lbl">Liste</span></button>
-    <button class="tab" data-tab="abit"><span class="tab-ico"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M8.5 12.2l2.4 2.4 4.6-4.8"/></svg></span><span class="tab-lbl">Abitudini</span></button>
+    <button class="tab" data-tab="cal"><span class="tab-ico"><svg class="tab-art" viewBox="0 0 64 64" aria-hidden="true"><g filter="url(#tlsh)"><path d="M17 18h30a5 5 0 0 1 5 5v31a5 5 0 0 1-5 5H17a5 5 0 0 1-5-5V23a5 5 0 0 1 5-5z" fill="url(#tlp4)" transform="rotate(-16 12 59)"/><path d="M17 18h30a5 5 0 0 1 5 5v31a5 5 0 0 1-5 5H17a5 5 0 0 1-5-5V23a5 5 0 0 1 5-5z" fill="url(#tlp3)" transform="rotate(-10 12 59)"/><path d="M17 18h30a5 5 0 0 1 5 5v31a5 5 0 0 1-5 5H17a5 5 0 0 1-5-5V23a5 5 0 0 1 5-5z" fill="url(#tlp2)" transform="rotate(-4 12 59)"/><path d="M17 16h30a5 5 0 0 1 5 5v33a5 5 0 0 1-5 5H17a5 5 0 0 1-5-5V21a5 5 0 0 1 5-5z" fill="url(#tlp1)"/><path d="M17 16h30a5 5 0 0 1 5 5v6H12v-6a5 5 0 0 1 5-5z" fill="url(#tlp3)"/><rect x="21" y="10" width="4" height="11" rx="2" fill="#C9785C"/><rect x="39" y="10" width="4" height="11" rx="2" fill="#C9785C"/><rect x="18" y="33" width="7" height="6" rx="1.6" fill="#E2B98F"/><rect x="28" y="33" width="7" height="6" rx="1.6" fill="#C9785C"/><rect x="38" y="33" width="7" height="6" rx="1.6" fill="#E2B98F"/><rect x="18" y="43" width="7" height="6" rx="1.6" fill="#E2B98F"/><rect x="28" y="43" width="7" height="6" rx="1.6" fill="#E2B98F"/><rect x="38" y="43" width="7" height="6" rx="1.6" fill="#E2B98F"/></g><path d="M0 2 Q6 -1 12 2 L10 10 Q5 7 -1 9 Z" fill="url(#tlp2)" transform="translate(48 5) rotate(18)" filter="url(#tlsh)"/></svg></span><span class="tab-lbl">Impegni</span></button>
+    <button class="tab" data-tab="appunti"><span class="tab-ico"><svg class="tab-art" viewBox="0 0 64 64" aria-hidden="true"><g filter="url(#tlsh)"><path d="M16 12h22l12 12v34H16z" fill="url(#tlp4)" transform="rotate(-15 16 58)"/><path d="M16 12h22l12 12v34H16z" fill="url(#tlp3)" transform="rotate(-9 16 58)"/><path d="M16 12h22l12 12v34H16z" fill="url(#tlp2)" transform="rotate(-3 16 58)"/><path d="M16 10h22l12 12v34H16z" fill="url(#tlp1)"/><path d="M38 10v12h12z" fill="url(#tlp3)"/><rect x="22" y="30" width="22" height="3" rx="1.5" fill="#E2B98F"/><rect x="22" y="37" width="22" height="3" rx="1.5" fill="#E2B98F"/><rect x="22" y="44" width="14" height="3" rx="1.5" fill="#C9785C"/></g><path d="M0 2 Q6 -1 12 2 L10 10 Q5 7 -1 9 Z" fill="url(#tlp3)" transform="translate(46 2) rotate(24)" filter="url(#tlsh)"/></svg></span><span class="tab-lbl">Appunti</span></button>
+    <button class="tab" data-tab="liste"><span class="tab-ico"><svg class="tab-art" viewBox="0 0 64 64" aria-hidden="true"><g filter="url(#tlsh)"><g transform="rotate(-4 32 18)"><rect x="6" y="14" width="48" height="12" rx="4" fill="url(#tlp4)"/><rect x="9" y="12" width="48" height="12" rx="4" fill="url(#tlp1)"/><rect x="13" y="15" width="6" height="6" rx="1.6" fill="#C9785C"/><rect x="23" y="16.5" width="26" height="3" rx="1.5" fill="#E2B98F"/></g><g transform="rotate(3 32 34)"><rect x="6" y="30" width="48" height="12" rx="4" fill="url(#tlp3)"/><rect x="9" y="28" width="48" height="12" rx="4" fill="url(#tlp1)"/><rect x="13" y="31" width="6" height="6" rx="1.6" fill="#C9785C"/><rect x="23" y="32.5" width="22" height="3" rx="1.5" fill="#E2B98F"/></g><g transform="rotate(-2 32 50)"><rect x="6" y="46" width="48" height="12" rx="4" fill="url(#tlp2)"/><rect x="9" y="44" width="48" height="12" rx="4" fill="url(#tlp1)"/><rect x="13" y="47" width="6" height="6" rx="1.6" fill="#C9785C"/><rect x="23" y="48.5" width="18" height="3" rx="1.5" fill="#E2B98F"/></g></g><path d="M0 2 Q6 -1 12 2 L10 10 Q5 7 -1 9 Z" fill="url(#tlp2)" transform="translate(44 50) rotate(-14)" filter="url(#tlsh)"/></svg></span><span class="tab-lbl">Liste</span></button>
+    <button class="tab" data-tab="abit"><span class="tab-ico"><svg class="tab-art" viewBox="0 0 64 64" aria-hidden="true"><g filter="url(#tlsh)"><circle cx="24" cy="40" r="20" fill="url(#tlp4)"/><circle cx="27" cy="38.6" r="20" fill="url(#tlp3)"/><circle cx="29.6" cy="37.2" r="20" fill="url(#tlp2)"/><circle cx="33" cy="35" r="20" fill="url(#tlp1)"/><path d="M24 35l6 6 12-13" fill="none" stroke="#C9785C" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/></g><path d="M0 2 Q6 -1 12 2 L10 10 Q5 7 -1 9 Z" fill="url(#tlp3)" transform="translate(48 3) rotate(20)" filter="url(#tlsh)"/></svg></span><span class="tab-lbl">Abitudini</span></button>
   </div>
 </nav>
 
@@ -1312,7 +1321,7 @@ body.res-open .toast{bottom:auto;top:calc(14px + env(safe-area-inset-top, 0px))}
           <p>Se a un elemento dai una <b>data</b>, compare in <b>Impegni</b>. Puoi cambiare tutto quando vuoi: un appunto può diventare una cosa da fare, e viceversa.</p>
           <h5>Le cinque sezioni (barra in basso)</h5>
           <ul>
-            <li>La sezione dove sei si riconosce subito: nella barra in basso si ingrandisce e si illumina di <b>arancione</b>, come se avesse una lampadina sotto.</li>
+            <li>Le icone della barra in basso sono fatte di <b>fogli di carta</b>, come il logo. La sezione dove sei si riconosce subito: la sua icona si ingrandisce e si illumina di <b>arancione</b>, come se avesse una lampadina sotto. Le altre restano più spente.</li>
             <li><b>Home</b> (il tasto con il logo dell'app, la testa con i fogli che volano): un grande foglio dove scrivi al volo quello che ti viene in mente.</li>
             <li><b>Appunti</b>: tutto quello che hai scritto, in ordine.</li>
             <li><b>Impegni</b> (l'icona del calendario): le cose con una data, giorno per giorno, e "Chiudi la giornata" per la sera.</li>
@@ -1923,7 +1932,7 @@ body.res-open .toast{bottom:auto;top:calc(14px + env(safe-area-inset-top, 0px))}
         <div class="status" id="stStatus"><i></i><span></span></div>
         <p id="stLast" style="margin:8px 0 0"></p>
         <p id="stProt" style="margin:6px 0 0;font-size:13px" hidden></p>
-        <p style="margin:6px 0 0;font-size:12px;color:var(--ink-faint)">Versione 52</p>
+        <p style="margin:6px 0 0;font-size:12px;color:var(--ink-faint)">Versione 53</p>
       </div>
       <div class="card">
         <h4>Fai un backup</h4>
