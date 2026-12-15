@@ -786,6 +786,10 @@ a.toast-action{text-decoration:none}
 .confirm-ov{align-items:center;z-index:80}
 .confirm-box{background:var(--surface);border-radius:18px;max-width:340px;width:88%;padding:22px 20px 18px;box-shadow:0 20px 50px rgba(0,0,0,.25);transform:scale(.94);transition:transform .2s}
 .confirm-ov.show .confirm-box{transform:scale(1)}
+.exit-ov{z-index:90}
+.exit-ov .confirm-box{text-align:center}
+.exit-img{display:block;height:64px;width:auto;margin:0 auto 10px}
+.exit-ov .confirm-msg b{font-family:var(--display);font-size:18px}
 .confirm-msg{font-size:15px;line-height:1.5;white-space:pre-line;text-align:center;overflow-wrap:anywhere}
 .confirm-actions{display:flex;gap:10px;margin-top:18px}
 .confirm-actions button{flex:1;font-family:var(--display);font-weight:600;font-size:14px;border-radius:12px;padding:12px;border:none}
@@ -953,7 +957,7 @@ body.res-open .toast{bottom:auto;top:calc(14px + env(safe-area-inset-top, 0px))}
     </div>
 
     <footer>
-      <div class="stamp">TestaLibera · versione 57 · tutto resta su questo dispositivo</div>
+      <div class="stamp">TestaLibera · versione 58 · tutto resta su questo dispositivo</div>
     </footer>
   </section>
 
@@ -1885,6 +1889,16 @@ body.res-open .toast{bottom:auto;top:calc(14px + env(safe-area-inset-top, 0px))}
         <div class="hbody">
           <h5>Come la metto sul telefono come un'app vera?</h5>
           <p>Apri l'indirizzo di TestaLibera con <b>Chrome</b>, tocca i <b>tre puntini</b> in alto a destra e scegli <b>"Installa app"</b> (o "Aggiungi a schermata Home"). Comparirà l'icona blu notte tra le tue app: si apre a schermo intero e funziona anche senza internet.</p>
+          <h5>Cosa fa il gesto "indietro" del telefono?</h5>
+          <p>Torna indietro <b>dentro l'app</b>, un passo alla volta:</p>
+          <ul>
+            <li>se stai scrivendo, prima chiude la tastiera (il testo resta);</li>
+            <li>se c'è una finestra, un menu o una domanda aperta, la chiude;</li>
+            <li>se hai aperto una schermata da un'altra (es. la Guida dal Menu ⋮), torni a quella di prima;</li>
+            <li>se sei in una sezione della barra in basso, torni alla <b>Home</b>;</li>
+            <li>se sei già nella Home, ti chiede <b>"Vuoi davvero uscire dall'app?"</b>: <b>Resta</b> o <b>Esci</b>. Se fai "indietro" un'altra volta, l'app si chiude.</li>
+          </ul>
+          <p>Quello che scrivi nel foglio della Home resta salvato anche se esci dall'app.</p>
           <h5>Dove finisce quello che scrivo in Home?</h5>
           <p>La Home serve solo a scrivere. Se la cosa ha una data, la trovi in <b>Impegni</b> nel suo giorno. Se non ha data, la trovi negli <b>Appunti</b> (tocca "Cattura" per vedere quelle ancora da sistemare).</p>
           <h5>Ho spuntato una cosa per sbaglio.</h5>
@@ -2025,7 +2039,7 @@ body.res-open .toast{bottom:auto;top:calc(14px + env(safe-area-inset-top, 0px))}
         <div class="status" id="stStatus"><i></i><span></span></div>
         <p id="stLast" style="margin:8px 0 0"></p>
         <p id="stProt" style="margin:6px 0 0;font-size:13px" hidden></p>
-        <p style="margin:6px 0 0;font-size:12px;color:var(--ink-faint)">Versione 57</p>
+        <p style="margin:6px 0 0;font-size:12px;color:var(--ink-faint)">Versione 58</p>
       </div>
       <div class="card">
         <h4>Fai un backup</h4>
@@ -2065,6 +2079,17 @@ body.res-open .toast{bottom:auto;top:calc(14px + env(safe-area-inset-top, 0px))}
     <div class="confirm-actions">
       <button class="confirm-no" id="confirmNo">Annulla</button>
       <button class="confirm-yes" id="confirmYes">Elimina</button>
+    </div>
+  </div>
+</div>
+<!-- domanda quando fai "indietro" nella Home -->
+<div class="overlay confirm-ov exit-ov" id="exitOv">
+  <div class="confirm-box" role="alertdialog" aria-labelledby="exitMsg">
+    <img class="exit-img" id="exitImg" alt="" aria-hidden="true">
+    <div class="confirm-msg" id="exitMsg"><b>Vuoi davvero uscire dall'app?</b></div>
+    <div class="confirm-actions">
+      <button class="confirm-no" id="exitStay">Resta</button>
+      <button class="confirm-yes" id="exitGo">Esci</button>
     </div>
   </div>
 </div>
@@ -2381,9 +2406,13 @@ function toast(msg,label,fn,href){
 let confirmCb=null;
 function askConfirm(msg,onYes,yes){confirmCb=onYes;$("confirmMsg").textContent=msg;$("confirmYes").textContent=yes||"Elimina";$("confirmOv").classList.add("show");}
 function closeConfirm(){$("confirmOv").classList.remove("show");confirmCb=null;}
-const openSheets=[];
-function openSheet(id){$(id).classList.add("show");if(!openSheets.includes(id))openSheets.push(id);$(id).style.zIndex=60+openSheets.indexOf(id);document.body.style.overflow="hidden";document.body.classList.add("sheet-open");}
+const openSheets=[], sheetParent={};
+let lastClosed={id:null,t:0};
+function openSheet(id){
+  // se questa finestra si apre subito dopo averne chiusa un'altra (es. Guida aperta dal Menu), "indietro" ci riporta lì
+  if(lastClosed.id&&lastClosed.id!==id&&Date.now()-lastClosed.t<400&&!openSheets.includes(id)) sheetParent[id]=lastClosed.id; else if(!openSheets.includes(id)) delete sheetParent[id];$(id).classList.add("show");if(!openSheets.includes(id))openSheets.push(id);$(id).style.zIndex=60+openSheets.indexOf(id);document.body.style.overflow="hidden";document.body.classList.add("sheet-open");}
 function closeSheet(id){
+  if($(id).classList.contains("show")) lastClosed={id,t:Date.now()};
   $(id).classList.remove("show");if(id==="resSheet")document.body.classList.remove("res-open");const i=openSheets.indexOf(id);if(i>-1)openSheets.splice(i,1);
   if(!openSheets.length){document.body.style.overflow="";document.body.classList.remove("sheet-open");}
   if(id==="edSheet") onEditorClosed();
@@ -2523,7 +2552,7 @@ function renderTrash(){
 $("trashBtn").onclick=()=>{stopSel();renderTrash();openSheet("trashSheet");};
 $("trashEmpty").onclick=()=>{const n=(S.trash||[]).length;if(!n)return;
   askConfirm(`Svuotare il cestino?\n\n${n===1?"1 cosa verrà eliminata":n+" cose verranno eliminate"} per sempre: non potrai più recuperarle.`,()=>{S.trash=[];save();renderAll();renderTrash();toast("Cestino svuotato");},"Svuota");};
-document.addEventListener("keydown",e=>{if(e.key==="Escape"&&sel.on)stopSel();});
+document.addEventListener("keydown",e=>{if(e.key==="Escape"&&sel.on&&typeof window.CloseWatcher!=="function")stopSel();});
 
 function snooze(it,ds,label){
   const prev=it.date; it.date=ds; touch(it); save(); renderAll();
@@ -4076,7 +4105,7 @@ function capture(){
     // appunto: tengo la frase intera come titolo se non c'è una data, così non perdo niente
     const col=colById(S.capCol), inCol=col?" in «"+col.name+"»":"";
     const it=mkItem({title:p.date?p.title:v.split("\n")[0].trim(),body:p.date?"":v.split("\n").slice(1).join("\n").trim(),task:false,date:p.date,time:p.time,col:col?col.id:null});
-    S.items.unshift(it); i.value=""; $("capHint").hidden=true; S.capCol=null; save(); renderAll();
+    S.items.unshift(it); i.value=""; S.capDraft=""; $("capHint").hidden=true; S.capCol=null; save(); renderAll();
     toast((p.date?"Appunto salvato per "+whenLabel(p.date,p.time).replace(/^./,c=>c.toLowerCase()):"Appunto salvato")+inCol);
     return;
   }
@@ -4090,7 +4119,7 @@ function capture(){
     if(autoHab){autoHab.taskId=it.id;autoHab.linkedAt=nowIso();}
   }
   S.items.unshift(it);
-  i.value=""; $("capHint").hidden=true; S.capCol=null; save(); renderAll();
+  i.value=""; S.capDraft=""; $("capHint").hidden=true; S.capCol=null; save(); renderAll();
   if(!p.date){toast("Aggiunto a Da fare"+inCol);return;}
   const msg="Salvato per "+whenLabel(p.date,p.time,p).replace(/^./,c=>c.toLowerCase())+inCol+(autoHab?" · collegata all'abitudine «"+autoHab.name+"»":"");
   if(p.time) toast(msg,"Google Calendar",()=>{it.gcalAt=nowIso();save();},gcalUrl(it));
@@ -4114,6 +4143,9 @@ setCapType(S.capType||"task");
 function capGrow(){const t=$("capInput");$("capBtn").disabled=!t.value.trim();} // il foglio ha già la sua altezza: se scrivi tanto, scorre dentro
 $("capBtn").onclick=()=>{capture();capGrow();$("capInput").focus();};
 $("capInput").addEventListener("input",capGrow);
+// quello che scrivi nel foglio resta salvato anche se esci dall'app o fai "indietro"
+$("capInput").addEventListener("input",()=>{S.capDraft=$("capInput").value;save();});
+if(S.capDraft){$("capInput").value=S.capDraft;capGrow();}
 capGrow();
 $("exRemove").onclick=()=>{
   if(S.focusId&&(find(S.focusId)||{}).ex){S.focusId=null;resetTimer();}
@@ -4274,10 +4306,59 @@ $("confirmNo").onclick=closeConfirm;
 $("confirmOv").addEventListener("click",e=>{if(e.target.id==="confirmOv")closeConfirm();});
 document.addEventListener("keydown",e=>{
   if(e.key!=="Escape") return;
+  if(HAS_CW) return; // su Chrome il tasto Esc passa già dal guardiano dell'"indietro"
+  if($("exitOv").classList.contains("show")){closeExit();return;}
   if($("confirmOv").classList.contains("show")){closeConfirm();return;}
   const top=openSheets[openSheets.length-1]; if(top) closeSheet(top);
 });
 document.addEventListener("visibilitychange",()=>{if(!document.hidden){if(S.timer.running)onTick();renderHeader();}});
+// ===== Gesto "indietro" di Android: torna indietro dentro l'app, un passo alla volta =====
+function isTyping(){const a=document.activeElement;return a&&(a.tagName==="TEXTAREA"||(a.tagName==="INPUT"&&!/^(button|checkbox|radio|range|color|file|submit)$/i.test(a.type))||a.isContentEditable);}
+function reopenSheet(id){if(id==="menuSheet")openMenu();else if(id==="trashSheet"){renderTrash();openSheet(id);}else openSheet(id);}
+// fa UN passo indietro. Risponde "exit" se siamo già nella Home e ha mostrato la domanda di uscita
+function backStep(){
+  if($("exitOv").classList.contains("show")){closeExit();return true;}
+  if(isTyping()){document.activeElement.blur();return true;}              // 1) prima chiude la tastiera: il testo resta
+  if($("confirmOv").classList.contains("show")){closeConfirm();return true;}
+  if($("obView").classList.contains("show")){$("obSkip").click();return true;}
+  const top=openSheets[openSheets.length-1];
+  if(top){const par=sheetParent[top];delete sheetParent[top];closeSheet(top);lastClosed={id:null,t:0};if(par&&!openSheets.includes(par))reopenSheet(par);return true;}
+  if(sel.on){stopSel();return true;}
+  if(currentTab()!=="oggi"){switchTab("oggi");window.scrollTo(0,0);return true;}
+  openExit(); return "exit";
+}
+function openExit(){$("exitImg").src=document.querySelector(".brand-ico").src;$("exitOv").classList.add("show");}
+function closeExit(){$("exitOv").classList.remove("show");armBack();}
+$("exitStay").onclick=closeExit;
+$("exitOv").addEventListener("click",e=>{if(e.target.id==="exitOv")closeExit();});
+$("exitGo").onclick=()=>{
+  $("exitOv").classList.remove("show");
+  try{window.close();}catch(e){}
+  // se il telefono non lascia chiudere l'app (per esempio su iPhone), lo diciamo
+  setTimeout(()=>{if(!document.hidden){toast("Il telefono non permette di chiuderla da qui: torna alla schermata Home del telefono");armBack();}},400);
+};
+// 1) Chrome su Android: CloseWatcher. Un "guardiano" alla volta; quando scatta facciamo un passo e ne creiamo subito un altro.
+//    Nella Home con la domanda aperta NON lo ricreiamo: così il gesto dopo chiude davvero l'app.
+// 2) Dove CloseWatcher non c'è (iPhone): una pagina finta nella cronologia, aggiunta solo durante un tocco.
+let backWatcher=null, histArmed=false;
+const HAS_CW=typeof window.CloseWatcher==="function";
+function armBack(){
+  if(HAS_CW){
+    if(backWatcher) return;
+    try{
+      backWatcher=new CloseWatcher();
+      backWatcher.onclose=()=>{backWatcher=null;const r=backStep();if(r!=="exit")armBack();};
+    }catch(e){backWatcher=null;}
+  } else histArmed=false; // la pagina finta la rimettiamo al prossimo tocco
+}
+if(HAS_CW) armBack();
+else {
+  const pushGuard=()=>{if(histArmed)return;try{history.pushState({tlBack:1},"");histArmed=true;}catch(e){}};
+  document.addEventListener("click",pushGuard,true);
+  document.addEventListener("keydown",pushGuard,true);
+  window.addEventListener("popstate",()=>{histArmed=false;backStep();});
+}
+
 
 // ---------- start ----------
 const quotes=[
