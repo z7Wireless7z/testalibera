@@ -222,6 +222,8 @@ button{cursor:pointer}
 .row-main{flex:1;min-width:0;cursor:pointer;background:none;border:none;text-align:left;padding:0}
 .row-title{font-size:15px;line-height:1.35;overflow-wrap:anywhere}
 .row-title .cdot{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:7px;vertical-align:1px}
+/* casella colorata dalla raccolta: sfumatura dal colore pieno a sinistra al quasi bianco a destra */
+.row.has-col{background:linear-gradient(90deg,color-mix(in srgb,var(--rc) 38%,var(--surface)),color-mix(in srgb,var(--rc) 6%,var(--surface)) 70%);border-color:color-mix(in srgb,var(--rc) 30%,var(--line))}
 .is-done .row-title{color:var(--ink-faint);text-decoration:line-through}
 .row-prev{font-size:13px;color:var(--ink-soft);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:2px}
 .row-meta{display:flex;flex-wrap:wrap;gap:5px;margin-top:6px}
@@ -957,7 +959,7 @@ body.res-open .toast{bottom:auto;top:calc(14px + env(safe-area-inset-top, 0px))}
     </div>
 
     <footer>
-      <div class="stamp">TestaLibera · versione 58 · tutto resta su questo dispositivo</div>
+      <div class="stamp">TestaLibera · versione 59 · tutto resta su questo dispositivo</div>
     </footer>
   </section>
 
@@ -1149,10 +1151,6 @@ body.res-open .toast{bottom:auto;top:calc(14px + env(safe-area-inset-top, 0px))}
         </div>
       </div>
 
-      <div class="field">
-        <span class="flabel">Colore</span>
-        <div class="swatches" id="edSw"></div>
-      </div>
 
       <label class="switch-row">
         <span>Fissa in alto negli Appunti</span>
@@ -1468,7 +1466,7 @@ body.res-open .toast{bottom:auto;top:calc(14px + env(safe-area-inset-top, 0px))}
             <li><b>Cercare</b>: scrivi nella barra in alto. Cerca nel titolo, nella descrizione, nel primo passo, nei pezzi e nel <b>Risultato</b>. Mentre cerchi, sotto le cose da fare compaiono anche quelle <b>già fatte</b> (sotto "Già fatti"), con il giorno in cui le hai fatte.</li>
             <li><b>Filtrare per raccolta</b>: tocca "Lavoro", "Casa" e così via. Il numero accanto dice quanti elementi ci sono. "Cattura" mostra quelli ancora senza raccolta.</li>
             <li><b>✓ Fatte</b>: il riquadro verde. Toccalo e vedi <b>solo le cose già fatte</b>, divise per giorno, con il loro <b>Risultato</b>. Puoi anche cercare dentro: tocca "✓ Fatte" e scrivi "petto" nella ricerca.</li>
-            <li><b>Gestire le raccolte</b>: tocca "＋ Raccolte" per crearne di nuove, rinominarle, cambiare colore o eliminarle. Se ne elimini una, i suoi elementi non spariscono: tornano nella Cattura.</li>
+            <li><b>Gestire le raccolte</b>: tocca "＋ Raccolte" per crearne di nuove, rinominarle, cambiare colore o eliminarle. Il colore della raccolta colora le caselle di tutte le sue cose (una sfumatura da sinistra): se cambi il colore di Lavoro, cambiano tutte le caselle di Lavoro. Se ne elimini una, i suoi elementi non spariscono: tornano nella Cattura.</li>
             <li><b>Usare i tag</b>: scrivi una parola con il cancelletto davanti, ad esempio <b>#idea</b> o <b>#urgente</b>, nel titolo o nel testo. Compare da sola tra i tag sotto le raccolte. Toccala per vedere solo quegli elementi, toccala di nuovo per tornare a vedere tutto.</li>
             <li><b>Fissare in alto</b> le cose che consulti spesso: compaiono <b>in cima agli Appunti</b>, nel gruppo "📌 Fissati in alto", prima di tutto il resto.</li>
             <li>Il <b>+</b> in basso: in "Da fare" crea una nuova cosa da fare, nelle altre categorie un nuovo appunto, già nella raccolta e con il tag che stai guardando.</li>
@@ -1490,7 +1488,7 @@ body.res-open .toast{bottom:auto;top:calc(14px + env(safe-area-inset-top, 0px))}
           <h5>Come si legge</h5>
           <ul>
             <li>Il giorno di oggi ha il <b>bordo arancione</b>. Il giorno che hai selezionato è <b>scuro</b>.</li>
-            <li>I <b>pallini</b> sotto il numero indicano che quel giorno c'è qualcosa (fino a 3 pallini). Il colore è quello dell'elemento o della sua raccolta. Un pallino <b>sbiadito</b> è una cosa già fatta.</li>
+            <li>I <b>pallini</b> sotto il numero indicano che quel giorno c'è qualcosa (fino a 3 pallini). Il colore è quello della sua raccolta. Un pallino <b>sbiadito</b> è una cosa già fatta.</li>
           </ul>
           <h5>Cosa puoi fare</h5>
           <ul>
@@ -1698,14 +1696,13 @@ body.res-open .toast{bottom:auto;top:calc(14px + env(safe-area-inset-top, 0px))}
           <ul>
             <li><b>Appunto / Da fare</b> (in alto): scegli che tipo di elemento è.</li>
             <li><b>Titolo e descrizione</b>: tocca il riquadro del titolo (quello con la matita) per cambiarlo. La descrizione può essere lunga quanto vuoi. Puoi scriverci i tag con #. Se le righe iniziano con un trattino, diventano una <b>lista da spuntare</b>.</li>
-            <li><b>Raccolta</b>: in quale cassetto metterlo. "Cattura" vuol dire "lo sistemo dopo".</li>
+            <li><b>Raccolta</b>: in quale cassetto metterlo. "Cattura" vuol dire "lo sistemo dopo". La raccolta decide anche il <b>colore della casella</b>: per esempio tutte le cose di Lavoro sono sfumate di blu, quelle di Casa di verde. Le cose senza raccolta restano bianche.</li>
             <li><b>Quando</b>: data e ora. Se metti solo l'ora, la data diventa oggi. "Togli data e ora" le cancella.</li>
             <li><b>Si ripete</b> (solo per le cose da fare): ogni giorno, settimana, mese o anno.</li>
             <li><b>Aggiungi a Google Calendar</b>: compare quando c'è una data. Serve per farti avvisare dal telefono.</li>
             <li><b>Pezzi</b> (solo per le cose da fare): per spezzare una cosa grande in passi piccoli.</li>
             <li><b>Primo passo</b> (solo per le cose da fare): il gesto più piccolo possibile per cominciare. Esempio: invece di "fare la dichiarazione", scrivi "aprire la cartella dei documenti".</li>
             <li><b>Fatto significa…</b> (solo per le cose da fare): decidi prima quando una cosa è finita, così non continui a sistemarla all'infinito.</li>
-            <li><b>Colore</b>: per riconoscerla a colpo d'occhio.</li>
             <li><b>Fissa in alto</b>: la tiene in cima negli Appunti.</li>
             <li>I tasti in fondo: <b>Segna come fatto</b> ed <b>Elimina</b> (la cosa va nel Cestino).</li>
           </ul>
@@ -2039,7 +2036,7 @@ body.res-open .toast{bottom:auto;top:calc(14px + env(safe-area-inset-top, 0px))}
         <div class="status" id="stStatus"><i></i><span></span></div>
         <p id="stLast" style="margin:8px 0 0"></p>
         <p id="stProt" style="margin:6px 0 0;font-size:13px" hidden></p>
-        <p style="margin:6px 0 0;font-size:12px;color:var(--ink-faint)">Versione 58</p>
+        <p style="margin:6px 0 0;font-size:12px;color:var(--ink-faint)">Versione 59</p>
       </div>
       <div class="card">
         <h4>Fai un backup</h4>
@@ -2459,8 +2456,10 @@ function itemRow(it,opt){
   const left=opt.virtual?`<span class="note-ico" aria-hidden="true">↻</span>`:it.task
     ?`<button class="chk${it.done?" on":""}" data-a="chk" aria-label="${it.done?"Segna come da fare":"Segna come fatto"}">${it.done?"✓":""}</button>`
     :`<span class="note-ico">${NOTE_SVG}</span>`;
-  const c=safeColor(it.color);
-  row.innerHTML=`${left}<button class="row-main" data-a="open"><div class="row-title">${c?`<span class="cdot" style="background:${c}"></span>`:""}${esc(title)}</div>${prev?`<div class="row-prev">${esc(prev)}</div>`:""}${it.result&&!opt.virtual?`<div class="row-res"><b>Risultato</b>${esc(it.result)}</div>`:""}${meta.length?`<div class="row-meta">${meta.join("")}</div>`:""}</button>${it.pinned&&opt.showPin!==false?PIN_SVG:""}`;
+  // la casella prende il colore della sua raccolta (Lavoro, Casa…), sfumato da sinistra a destra
+  const rc=col?safeColor(col.color):"";
+  if(rc){row.classList.add("has-col");row.style.setProperty("--rc",rc);}
+  row.innerHTML=`${left}<button class="row-main" data-a="open"><div class="row-title">${esc(title)}</div>${prev?`<div class="row-prev">${esc(prev)}</div>`:""}${it.result&&!opt.virtual?`<div class="row-res"><b>Risultato</b>${esc(it.result)}</div>`:""}${meta.length?`<div class="row-meta">${meta.join("")}</div>`:""}</button>${it.pinned&&opt.showPin!==false?PIN_SVG:""}`;
   const ck=row.querySelector('[data-a="chk"]');
   if(!opt.virtual){
     // tieni premuto → selezione multipla
@@ -2992,7 +2991,7 @@ function renderCal(){
     const d=addDays(start,k), ds=ymd(d), its=(map[ds]||[]).sort(byTime), vits=vmap[ds]||[];
     const b=document.createElement("button");
     b.className="cal-cell"+(d.getMonth()!==calCursor.getMonth()?" out":"")+(ds===t?" today":"")+(ds===calSel?" sel":"");
-    const colOf=i=>safeColor(i.color)||safeColor((colById(i.col)||{}).color);
+    const colOf=i=>safeColor((colById(i.col)||{}).color);
     const dots=its.map(i=>({i,f:i.done})).concat(vits.map(i=>({i,f:true}))).slice(0,3).map(o=>{const c=colOf(o.i);return `<i${o.f?' class="faint"':""}${c?` style="background:${c}"`:""}></i>`;}).join("");
     b.innerHTML=`<span>${d.getDate()}</span><span class="dots">${dots}</span>`;
     b.setAttribute("aria-label",dayLabel(ds,true)+(its.length?", "+its.length+" elementi":""));
@@ -3126,7 +3125,7 @@ function fillEditor(){
   $("edPin").checked=!!it.pinned;
   $("edRep").value=(it.repeat==="daily"&&it.repEvery===2)?"alt":(it.repeat||""); $("edSubIn").value="";
   edEditing=edNew||!listStats(it.body).n;
-  renderEdSw(it); renderEdActions(it); renderEdList(it); renderEdSubs(it); updEdWhen(it);
+  renderEdActions(it); renderEdList(it); renderEdSubs(it); updEdWhen(it);
   $("edStamp").textContent="Creato "+fmtDateTime(it.createdAt)+(it.done?" · completato "+fmtDateTime(it.completedAt):"");
 }
 let edEditing=true;
@@ -3206,9 +3205,8 @@ function updEdWhen(it){
     ?"Aggiunto il "+fmtDateTime(it.gcalAt)+". Se cambi data o ora, aggiungilo di nuovo e cancella quello vecchio in Google Calendar."
     :"Si apre Google Calendar con l'impegno già compilato: tocca Salva."+(it.time?"":" Senza ora diventa un impegno di tutto il giorno.");
 }
-function renderEdSw(it){
-  const box=$("edSw"); box.innerHTML=swatchHTML(safeColor(it.color));
-  box.querySelectorAll(".sw").forEach(b=>b.onclick=()=>{it.color=b.dataset.color;touch(it);save();renderEdSw(it);});
+function renderEdSw(it){ // il colore ora lo decide la raccolta: niente più colore scelto a mano
+  return;
 }
 function renderEdActions(it){
   $("edTaskBox").hidden=!it.task;
