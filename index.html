@@ -199,6 +199,14 @@ button{cursor:pointer}
 .cap-type button[data-ct="note"][aria-pressed="true"]{color:var(--violet)}
 .cap-type button[data-ct="task"][aria-pressed="true"]{color:var(--green)}
 .capture .cap-hint{margin-top:6px}
+/* scelta della raccolta (Personale, Lavoro…) direttamente nel foglio */
+.cap-cols{display:flex;gap:6px;overflow-x:auto;margin-top:10px;padding:2px 0 4px;scrollbar-width:none}
+.cap-cols::-webkit-scrollbar{display:none}
+.cap-cols .pill,.dump-cols .pill{display:inline-flex;align-items:center;gap:6px;flex-shrink:0}
+.cap-cols .pill{font-size:12.5px;padding:7px 12px}
+.cap-cols .pill i,.dump-cols .pill i{width:8px;height:8px;border-radius:50%;flex-shrink:0}
+.dump-cols{display:flex;flex-wrap:wrap;gap:6px;justify-content:center}
+.dump-cols .pill{font-size:13.5px;padding:8px 13px}
 .cap-btn{margin-left:auto;background:var(--violet);color:var(--on-accent);border:none;border-radius:14px;padding:13px 20px;font-family:var(--display);font-weight:700;font-size:16px;flex-shrink:0}
 .cap-btn:disabled{opacity:.45;cursor:not-allowed}
 .add-btn{background:var(--violet);color:var(--on-accent);border:none;border-radius:14px;width:50px;font-size:24px;line-height:1;flex-shrink:0}
@@ -899,6 +907,7 @@ body.res-open .toast{bottom:auto;top:calc(14px + env(safe-area-inset-top, 0px))}
       <div class="cap-top"><label class="cap-label" for="capInput">Cosa ti è venuto in mente?</label><button type="button" class="mic-btn" id="capMic" aria-label="Detta con la voce" title="Detta con la voce" hidden>🎤 <span>Detta</span></button></div>
       <textarea id="capInput" rows="3" placeholder="Scrivi qui. Esempio: domani alle 9 riunione cantiere" autocomplete="off" enterkeyhint="enter"></textarea>
       <div class="cap-hint" id="capHint" hidden></div>
+      <div class="cap-cols" id="capCols" role="group" aria-label="In quale raccolta?" hidden></div>
       <div class="cap-foot">
         <div class="cap-type" role="group" aria-label="Cosa stai scrivendo?">
           <button type="button" data-ct="task" aria-pressed="true">✓ Impegno</button>
@@ -911,7 +920,7 @@ body.res-open .toast{bottom:auto;top:calc(14px + env(safe-area-inset-top, 0px))}
     </div>
 
     <footer>
-      <div class="stamp">TestaLibera · versione 54 · tutto resta su questo dispositivo</div>
+      <div class="stamp">TestaLibera · versione 55 · tutto resta su questo dispositivo</div>
     </footer>
   </section>
 
@@ -1353,6 +1362,7 @@ body.res-open .toast{bottom:auto;top:calc(14px + env(safe-area-inset-top, 0px))}
           </ul>
           <p>Le cose con una data, quelle in ritardo e "Chiudi la giornata" sono nella sezione <b>Impegni</b> (l'icona del calendario nella barra in basso). Gli appunti sono in <b>Appunti</b>.</p>
           <h5>Cattura</h5>
+          <p>Sotto quello che scrivi c'è una fila di <b>raccolte</b> (Nessuna, Personale, Lavoro…): tocca quella giusta <b>prima</b> di toccare Cattura e la cosa va subito lì, senza doverla spostare dopo. Esempio: scrivi "preventivo per il tetto", tocchi <b>Lavoro</b>, poi <b>Cattura</b>. Dopo ogni cattura torna su "Nessuna", così non ti sbagli la volta dopo. Se la fila è lunga, scorrila con il dito.</p>
           <p>In fondo al foglio, dentro, ci sono due bottoni: <b>✓ Impegno</b> e <b>📝 Annota</b>. Scegli cosa stai scrivendo e poi tocca <b>Cattura</b>: la cosa finisce già nel posto giusto. L'app si ricorda l'ultima scelta che hai fatto.</p>
           <p>Il posto dove <b>butti dentro tutto al volo</b>: un'idea, una cosa da ricordare, un impegno. Scrivi e tocca <b>Cattura</b>, senza pensare a dove metterlo. Il tasto Invio della tastiera va a capo.</p>
           <ul>
@@ -1559,7 +1569,8 @@ body.res-open .toast{bottom:auto;top:calc(14px + env(safe-area-inset-top, 0px))}
             <li><b>Scrivi una cosa per riga</b>, senza pensare. Esempio: "chiamare il commercialista", "comprare il latte", "idea per un regalo". Puoi anche dettare col microfono 🎤.</li>
             <li>Tocca <b>"Smista"</b>: ti ripropone i pensieri <b>uno alla volta</b>.</li>
             <li>Per ognuno, prima scegli <b>per quando</b> è: <b>Senza data</b>, <b>Oggi</b>, <b>Domani</b> oppure <b>📅 Scegli data</b> (si apre il calendario del telefono). Esempio: "chiamare il commercialista" → tocca <b>Domani</b>.</li>
-            <li>Poi scegli <b>dove</b> metterlo: <b>Da fare</b>, <b>Appunto</b>, <b>In una lista</b> (per esempio la spesa), <b>Lascia in Cattura</b> o <b>Butta</b>. Il giorno scelto vale per "Da fare" e "Appunto".</li>
+            <li>Se hai delle raccolte (Personale, Lavoro…), scegli anche <b>in quale raccolta</b> va. Esempio: "comprare il cemento" → <b>Lavoro</b>. Se non tocchi niente resta "Nessuna".</li>
+            <li>Poi scegli <b>dove</b> metterlo: <b>Da fare</b>, <b>Appunto</b>, <b>In una lista</b> (per esempio la spesa), <b>Lascia in Cattura</b> o <b>Butta</b>. Il giorno e la raccolta scelti valgono per "Da fare" e "Appunto".</li>
             <li>Se nel pensiero c'è già una data ("domani alle 9…"), l'app la sceglie da sola. Se vuoi, la cambi con un tocco.</li>
             <li>Hai sbagliato? Tocca <b>"↩ Annulla l'ultima"</b>.</li>
           </ul>
@@ -1938,7 +1949,7 @@ body.res-open .toast{bottom:auto;top:calc(14px + env(safe-area-inset-top, 0px))}
         <div class="status" id="stStatus"><i></i><span></span></div>
         <p id="stLast" style="margin:8px 0 0"></p>
         <p id="stProt" style="margin:6px 0 0;font-size:13px" hidden></p>
-        <p style="margin:6px 0 0;font-size:12px;color:var(--ink-faint)">Versione 54</p>
+        <p style="margin:6px 0 0;font-size:12px;color:var(--ink-faint)">Versione 55</p>
       </div>
       <div class="card">
         <h4>Fai un backup</h4>
@@ -2600,7 +2611,20 @@ function setFocus(id){
 
 // ---------- OGGI ----------
 function openAllNotes(){apFilter="notes";apTag=null;apQuery="";const se=$("apSearch");if(se)se.value="";switchTab("appunti");}
+// pillole delle raccolte: "Nessuna" + Personale, Lavoro… (sel = id scelto oppure null)
+function colPills(sel,attr){
+  const one=(id,name,color)=>`<button type="button" class="pill${(id||null)===(sel||null)?" on":""}" ${attr}="${esc(id||"")}" aria-pressed="${(id||null)===(sel||null)}">${color!==undefined?`<i style="background:${safeColor(color)||"var(--ink-faint)"}"></i>`:""}${esc(name)}</button>`;
+  return one("","Nessuna")+S.cols.map(c=>one(c.id,c.name,c.color||"")).join("");
+}
+function renderCapCols(){
+  const box=$("capCols"); if(!box) return;
+  if(S.capCol&&!colById(S.capCol)) S.capCol=null;
+  box.hidden=!S.cols.length;
+  box.innerHTML=colPills(S.capCol,"data-cc");
+  box.querySelectorAll("[data-cc]").forEach(b=>b.onclick=()=>{S.capCol=b.dataset.cc||null;save();renderCapCols();});
+}
 function renderOggi(){
+  renderCapCols();
   $("exBanner").hidden=!S.items.some(i=>i.ex)&&!S.lists.some(l=>l.ex);
   const inbox=S.items.filter(i=>!i.done&&!i.col&&!i.date&&i.task);
   $("inboxCount").textContent=inbox.length; $("inboxCount").hidden=!inbox.length;
@@ -3893,12 +3917,14 @@ function capture(){
   const asNote=S.capType==="note";
   if(asNote){
     // appunto: tengo la frase intera come titolo se non c'è una data, così non perdo niente
-    const it=mkItem({title:p.date?p.title:v.split("\n")[0].trim(),body:p.date?"":v.split("\n").slice(1).join("\n").trim(),task:false,date:p.date,time:p.time});
-    S.items.unshift(it); i.value=""; $("capHint").hidden=true; save(); renderAll();
-    toast(p.date?"Appunto salvato per "+whenLabel(p.date,p.time).replace(/^./,c=>c.toLowerCase()):"Appunto salvato");
+    const col=colById(S.capCol), inCol=col?" in «"+col.name+"»":"";
+    const it=mkItem({title:p.date?p.title:v.split("\n")[0].trim(),body:p.date?"":v.split("\n").slice(1).join("\n").trim(),task:false,date:p.date,time:p.time,col:col?col.id:null});
+    S.items.unshift(it); i.value=""; $("capHint").hidden=true; S.capCol=null; save(); renderAll();
+    toast((p.date?"Appunto salvato per "+whenLabel(p.date,p.time).replace(/^./,c=>c.toLowerCase()):"Appunto salvato")+inCol);
     return;
   }
-  const it=mkItem({title:p.title,task:true,date:p.date,time:p.time});
+  const col=colById(S.capCol), inCol=col?" in «"+col.name+"»":"";
+  const it=mkItem({title:p.title,task:true,date:p.date,time:p.time,col:col?col.id:null});
   let autoHab=null;
   if(p.repeat){
     setRepeat(it,p.repeat,p.repEvery); if(p.repDay) it.repDay=p.repDay;
@@ -3907,9 +3933,9 @@ function capture(){
     if(autoHab){autoHab.taskId=it.id;autoHab.linkedAt=nowIso();}
   }
   S.items.unshift(it);
-  i.value=""; $("capHint").hidden=true; save(); renderAll();
-  if(!p.date){toast("Aggiunto a Da fare");return;}
-  const msg="Salvato per "+whenLabel(p.date,p.time,p).replace(/^./,c=>c.toLowerCase())+(autoHab?" · collegata all'abitudine «"+autoHab.name+"»":"");
+  i.value=""; $("capHint").hidden=true; S.capCol=null; save(); renderAll();
+  if(!p.date){toast("Aggiunto a Da fare"+inCol);return;}
+  const msg="Salvato per "+whenLabel(p.date,p.time,p).replace(/^./,c=>c.toLowerCase())+inCol+(autoHab?" · collegata all'abitudine «"+autoHab.name+"»":"");
   if(p.time) toast(msg,"Google Calendar",()=>{it.gcalAt=nowIso();save();},gcalUrl(it));
   else toast(msg);
 }
@@ -4167,15 +4193,17 @@ function renderDump(){
   const tmw=(()=>{const d=new Date();d.setDate(d.getDate()+1);return ymd(d);})();
   const dw=dump.when===undefined?(p.date||null):dump.when, tw=dw?p.time:null;
   const custom=dw&&dw!==today()&&dw!==tmw;
+  const dcol=dump.col&&colById(dump.col)?dump.col:null;
   const pw=(v,lab)=>`<button type="button" class="pill${(v===null?!dw:dw===v)?" on":""}" data-w="${v===null?"":v}" aria-pressed="${(v===null?!dw:dw===v)}">${lab}</button>`;
   body.innerHTML=`<div class="rev-card"><div class="rev-kind">Pensiero ${dump.i+1}</div><div class="rev-title">${esc(line)}</div>${dw?`<span class="dump-date">📅 ${esc(whenLabel(dw,tw,p))}</span>`:""}</div>
     <p class="rev-q">Per quando?</p>
     <div class="dump-when">${pw(null,"Senza data")}${pw(today(),"Oggi")}${pw(tmw,"Domani")}<button type="button" class="pill${custom?" on":""}" id="dumpPick" aria-pressed="${!!custom}">📅 ${custom?esc(dayLabel(dw)):"Scegli data"}</button></div>
     ${dump.picking?`<div class="rev-sub dump-picker"><input type="date" id="dumpDate" aria-label="Scegli il giorno" value="${custom?dw:tmw}"><button class="btn btn-violet" id="dumpDateGo">Va bene</button></div>`:""}
+    ${S.cols.length?`<p class="rev-q">In quale raccolta?</p><div class="dump-cols">${colPills(dcol,"data-dc")}</div>`:""}
     <p class="rev-q">Dove lo mettiamo?</p>
     <div class="dump-grid">
-      <button class="rev-btn day" data-d="task">✓ Da fare<small>${dw?esc(dayLabel(dw)):"senza data"}</small></button>
-      <button class="rev-btn day" data-d="note">📝 Appunto<small>${dw?esc(dayLabel(dw)):"da ricordare"}</small></button>
+      <button class="rev-btn day" data-d="task">✓ Da fare<small>${[dw?esc(dayLabel(dw)):"senza data"].concat(dcol?[esc(colById(dcol).name)]:[]).join(" · ")}</small></button>
+      <button class="rev-btn day" data-d="note">📝 Appunto<small>${[dw?esc(dayLabel(dw)):"da ricordare"].concat(dcol?[esc(colById(dcol).name)]:[]).join(" · ")}</small></button>
       <button class="rev-btn${dump.panel==="list"?" on":""}" data-d="list">🛒 In una lista<small>spesa, cose da comprare…</small></button>
       <button class="rev-btn" data-d="inbox">📥 Lascia in Cattura<small>ci penso dopo</small></button>
     </div>
@@ -4183,16 +4211,17 @@ function renderDump(){
       <div class="dump-newlist"><input id="dumpNewList" placeholder="Nuova lista, es. Spesa" aria-label="Nome della nuova lista"><button class="btn btn-quiet" id="dumpNewListGo">Crea</button></div></div>`:""}
     <button class="rev-btn del" data-d="trash" style="width:100%;margin-top:8px">🗑 Butta<small>non serve più</small></button>
     ${dump.stack.length?'<button class="dump-undo" id="dumpUndo">↩ Annulla l\'ultima</button>':""}`;
-  const next=(rec)=>{dump.stack.push(rec);dump.n[rec.k]++;dump.i++;dump.panel=null;dump.when=undefined;dump.picking=false;save();renderAll();renderDump();};
+  const next=(rec)=>{dump.stack.push(rec);dump.n[rec.k]++;dump.i++;dump.panel=null;dump.when=undefined;dump.picking=false;dump.col=null;save();renderAll();renderDump();};
   const toList=l=>{const x={id:uid(),text:line,done:false};l.items.push(x);next({k:"list",listId:l.id,xid:x.id});};
   const act={
-    task:()=>{const it=mkItem({title:p.title||line,task:true,date:dw,time:tw});if(p.repeat&&dw){setRepeat(it,p.repeat,p.repEvery);if(p.repDay)it.repDay=p.repDay;}S.items.unshift(it);next({k:"task",id:it.id});},
-    note:()=>{const it=mkItem({title:p.date?p.title:line,task:false,date:dw,time:tw});S.items.unshift(it);next({k:"note",id:it.id});},
+    task:()=>{const it=mkItem({title:p.title||line,task:true,date:dw,time:tw,col:dcol});if(p.repeat&&dw){setRepeat(it,p.repeat,p.repEvery);if(p.repDay)it.repDay=p.repDay;}S.items.unshift(it);next({k:"task",id:it.id});},
+    note:()=>{const it=mkItem({title:p.date?p.title:line,task:false,date:dw,time:tw,col:dcol});S.items.unshift(it);next({k:"note",id:it.id});},
     inbox:()=>{const it=mkItem({title:line,task:true});S.items.unshift(it);next({k:"inbox",id:it.id});},
     list:()=>{dump.panel=dump.panel==="list"?null:"list";renderDump();},
     trash:()=>next({k:"trash"})
   };
   body.querySelectorAll("[data-d]").forEach(b=>b.onclick=()=>act[b.dataset.d]());
+  body.querySelectorAll("[data-dc]").forEach(b=>b.onclick=()=>{dump.col=b.dataset.dc||null;renderDump();});
   body.querySelectorAll("[data-w]").forEach(b=>b.onclick=()=>{dump.when=b.dataset.w||null;dump.picking=false;renderDump();});
   $("dumpPick").onclick=()=>{dump.picking=!dump.picking;renderDump();const d=$("dumpDate");if(d){try{d.showPicker();}catch(e){d.focus();}}};
   const dd=$("dumpDate");
@@ -4204,7 +4233,7 @@ function renderDump(){
     const r=dump.stack.pop(); if(!r) return;
     if(r.id){const k=S.items.findIndex(i=>i.id===r.id);if(k>=0)S.items.splice(k,1);}
     if(r.listId){const l=S.lists.find(z=>z.id===r.listId);if(l)l.items=l.items.filter(x=>x.id!==r.xid);}
-    dump.n[r.k]--; dump.i--; dump.panel=null; dump.when=undefined; dump.picking=false; save(); renderAll(); renderDump();
+    dump.n[r.k]--; dump.i--; dump.panel=null; dump.when=undefined; dump.picking=false; dump.col=null; save(); renderAll(); renderDump();
   };
 }
 $("dumpOpen").onclick=openDump;
