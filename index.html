@@ -953,7 +953,7 @@ body.res-open .toast{bottom:auto;top:calc(14px + env(safe-area-inset-top, 0px))}
     </div>
 
     <footer>
-      <div class="stamp">TestaLibera · versione 56 · tutto resta su questo dispositivo</div>
+      <div class="stamp">TestaLibera · versione 57 · tutto resta su questo dispositivo</div>
     </footer>
   </section>
 
@@ -1618,7 +1618,7 @@ body.res-open .toast{bottom:auto;top:calc(14px + env(safe-area-inset-top, 0px))}
           <h5>Eliminarne tante insieme</h5>
           <ul>
             <li><b>Tieni premuto</b> il dito su un appunto o un impegno (circa mezzo secondo). Le righe iniziano a <b>oscillare</b>: sei nella selezione.</li>
-            <li>Tocca tutte le cose che vuoi eliminare: diventano rosse con la spunta. Toccale di nuovo per toglierle.</li>
+            <li>Tocca tutte le cose che vuoi eliminare: diventano rosse con la spunta. Toccale di nuovo per toglierle. Se le togli tutte, la selezione si chiude da sola.</li>
             <li>In basso compare una barra: <b>Tutti</b> le seleziona tutte (toccalo di nuovo per toglierle), <b>✕</b> esce senza fare niente.</li>
             <li>Tocca <b>🗑 Elimina</b>: l'app ti chiede "Sei sicuro di voler eliminare 7 appunti?". Se dici sì, vanno nel <b>Cestino</b>. Se ti sei sbagliato, tocca subito <b>Annulla</b> nel messaggio in basso.</li>
           </ul>
@@ -1627,6 +1627,7 @@ body.res-open .toast{bottom:auto;top:calc(14px + env(safe-area-inset-top, 0px))}
             <li>È l'icona del <b>cestino in alto a destra</b>. Il numero ti dice quante cose ci sono dentro.</li>
             <li><b>Tocca una cosa</b> per rimetterla al suo posto, con la sua data e la sua raccolta.</li>
             <li><b>Svuota</b> le cancella tutte per sempre. Prima ti chiede conferma, perché dopo non si possono più recuperare.</li>
+            <li>Il Cestino <b>si svuota da solo</b>: ogni cosa resta lì <b>30 giorni</b>, poi sparisce per sempre. Sotto ogni cosa vedi quanti giorni le restano. Esempio: "ancora 12 giorni".</li>
             <li>Anche il tasto <b>Elimina</b> dentro la scheda di una cosa ora la mette nel Cestino.</li>
           </ul>
           <div class="tip"><b>Esempio</b> Hai 5 appunti vecchi della spesa: tieni premuto sul primo, tocca gli altri 4, poi 🗑 Elimina → Sì.</div>
@@ -1931,7 +1932,7 @@ body.res-open .toast{bottom:auto;top:calc(14px + env(safe-area-inset-top, 0px))}
 <div class="overlay" id="trashSheet">
   <div class="sheet" role="dialog" aria-label="Cestino">
     <div class="sheet-head">
-      <div style="flex:1;min-width:0"><div class="sheet-title">Cestino</div><div class="sheet-sub">tocca una cosa per rimetterla al suo posto</div></div>
+      <div style="flex:1;min-width:0"><div class="sheet-title">Cestino</div><div class="sheet-sub">tocca una cosa per rimetterla al suo posto · si svuota da solo dopo 30 giorni</div></div>
       <button class="sheet-close" id="trashEmpty">Svuota</button>
       <button class="sheet-close" data-close="trashSheet" aria-label="Chiudi" style="margin-left:0">✕</button>
     </div>
@@ -2024,7 +2025,7 @@ body.res-open .toast{bottom:auto;top:calc(14px + env(safe-area-inset-top, 0px))}
         <div class="status" id="stStatus"><i></i><span></span></div>
         <p id="stLast" style="margin:8px 0 0"></p>
         <p id="stProt" style="margin:6px 0 0;font-size:13px" hidden></p>
-        <p style="margin:6px 0 0;font-size:12px;color:var(--ink-faint)">Versione 56</p>
+        <p style="margin:6px 0 0;font-size:12px;color:var(--ink-faint)">Versione 57</p>
       </div>
       <div class="card">
         <h4>Fai un backup</h4>
@@ -2228,6 +2229,7 @@ function normalize(s){
   o.lists=Array.isArray(o.lists)?o.lists.map(l=>Object.assign({id:uid(),name:"Lista",items:[],reset:"manual",lastReset:""},l,{color:safeColor(l.color),items:Array.isArray(l.items)?l.items.map(x=>({id:x.id||uid(),text:String(x.text||""),done:!!x.done,need:!!x.need})):[]})):defaultLists();
   o.habits=Array.isArray(o.habits)?o.habits.map(h=>Object.assign({id:uid(),name:"",sub:"",hist:[]},h,{hist:Array.isArray(h.hist)?h.hist:[]})):defaultHabits();
   o.trash=Array.isArray(o.trash)?o.trash.map(i=>Object.assign(mkItem(i),{deletedAt:i.deletedAt||nowIso()})):[];
+  o.trash=o.trash.filter(i=>trashDaysLeft(i)>0); // il Cestino si svuota da solo: dopo 30 giorni la cosa sparisce per sempre
   if(o.focusId && !o.items.some(i=>i.id===o.focusId)) o.focusId=null;
   return o;
 }
@@ -2453,6 +2455,9 @@ function itemRow(it,opt){
   return row;
 }
 // ===== Selezione multipla e Cestino =====
+// quanti giorni restano prima che una cosa nel Cestino sparisca (30 giorni in tutto)
+function trashDaysLeft(it){const t=new Date(it.deletedAt||Date.now()).getTime();return Math.ceil(30-(Date.now()-t)/864e5);}
+function purgeTrash(){const n=(S.trash||[]).length;S.trash=(S.trash||[]).filter(i=>trashDaysLeft(i)>0);if(S.trash.length!==n)save();}
 const sel={on:false,ids:new Set()};
 function addLongPress(el,fn){
   let tm=null,x0=0,y0=0;
@@ -2464,7 +2469,7 @@ function addLongPress(el,fn){
 }
 function startSel(id,row){sel.on=true;sel.ids=new Set([id]);document.body.classList.add("selecting");if(row)row.classList.add("sel");syncSelBar();}
 function stopSel(){if(!sel.on)return;sel.on=false;sel.ids.clear();document.body.classList.remove("selecting");renderView();syncSelBar();}
-function toggleSel(id,row){if(sel.ids.has(id))sel.ids.delete(id);else sel.ids.add(id);if(row)row.classList.toggle("sel",sel.ids.has(id));syncSelBar();}
+function toggleSel(id,row){if(sel.ids.has(id))sel.ids.delete(id);else sel.ids.add(id);if(row)row.classList.toggle("sel",sel.ids.has(id));if(!sel.ids.size){stopSel();return;}syncSelBar();}
 function visibleSelIds(){const v=document.querySelector(".view:not([hidden])");if(!v)return[];return [...v.querySelectorAll(".row .row-main")].map(b=>b.closest(".row")).filter(r=>r.querySelector(".sel-mark")).map(r=>r._id).filter(Boolean);}
 function syncSelBar(){
   const bar=$("selBar"); bar.hidden=!sel.on;
@@ -2481,6 +2486,7 @@ function whatLabel(list){
   return n+" cose (appunti e impegni)";
 }
 function trashItems(ids){
+  purgeTrash();
   const set=new Set(ids), now=nowIso(), moved=S.items.filter(i=>set.has(i.id));
   moved.forEach(i=>{i.deletedAt=now; if(i.id===S.focusId){S.focusId=null;resetTimer();}});
   S.trash=moved.concat(S.trash||[]); S.items=S.items.filter(i=>!set.has(i.id));
@@ -2492,7 +2498,7 @@ function restoreItems(ids){
   S.items=back.concat(S.items); S.trash=S.trash.filter(i=>!set.has(i.id)); save(); renderAll(); return back;
 }
 $("selCancel").onclick=stopSel;
-$("selAll").onclick=()=>{const ids=visibleSelIds();const all=ids.length&&ids.every(id=>sel.ids.has(id));if(all)sel.ids.clear();else ids.forEach(id=>sel.ids.add(id));renderView();syncSelBar();};
+$("selAll").onclick=()=>{const ids=visibleSelIds();const all=ids.length&&ids.every(id=>sel.ids.has(id));if(all){stopSel();return;}ids.forEach(id=>sel.ids.add(id));renderView();syncSelBar();};
 $("selDel").onclick=()=>{
   const list=S.items.filter(i=>sel.ids.has(i.id)); if(!list.length) return;
   askConfirm(`Sei sicuro di voler eliminare ${whatLabel(list)}?\n\nLi ritrovi nel Cestino (in alto a destra), da dove puoi rimetterli al loro posto.`,()=>{
@@ -2501,6 +2507,7 @@ $("selDel").onclick=()=>{
   });
 };
 function renderTrash(){
+  purgeTrash();
   const box=$("trashList"), tr=(S.trash||[]).slice().sort((a,b)=>(b.deletedAt||"").localeCompare(a.deletedAt||""));
   $("trashEmpty").hidden=!tr.length;
   if(!tr.length){box.innerHTML=`<div class="empty" style="padding:34px 12px">Il cestino è vuoto.<br>Quando elimini un appunto o un impegno finisce qui: toccandolo lo rimetti al suo posto.</div>`;return;}
@@ -2508,7 +2515,7 @@ function renderTrash(){
   tr.forEach(it=>{
     const b=document.createElement("button"); b.className="trash-item";
     const title=it.title||prettyLine(firstLine(it.body))||"(senza titolo)";
-    b.innerHTML=`<span class="ti-ico">${it.task?"✓":"📝"}</span><span class="ti-main"><div class="ti-t">${esc(title)}</div><div class="ti-s">${it.task?"Impegno":"Appunto"} · eliminato ${esc(dayLabel(ymd(new Date(it.deletedAt||Date.now()))).toLowerCase())}</div></span><span class="ti-r">↩ Ripristina</span>`;
+    b.innerHTML=`<span class="ti-ico">${it.task?"✓":"📝"}</span><span class="ti-main"><div class="ti-t">${esc(title)}</div><div class="ti-s">${it.task?"Impegno":"Appunto"} · eliminato ${esc(dayLabel(ymd(new Date(it.deletedAt||Date.now()))).toLowerCase())}${(()=>{const d=trashDaysLeft(it);return d<=1?" · <b>sparisce domani</b>":" · ancora "+d+" giorni";})()}</div></span><span class="ti-r">↩ Ripristina</span>`;
     b.onclick=()=>{restoreItems([it.id]);renderTrash();toast("«"+title+"» è tornato al suo posto");};
     box.appendChild(b);
   });
