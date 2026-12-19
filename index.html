@@ -981,7 +981,7 @@ body.res-open .toast{bottom:auto;top:calc(14px + env(safe-area-inset-top, 0px))}
       <div class="cap-foot">
         <div class="cap-type" role="group" aria-label="Cosa stai scrivendo?">
           <button type="button" data-ct="task" aria-pressed="true">✓ Impegno</button>
-          <button type="button" data-ct="note" aria-pressed="false">📝 Annota</button>
+          <button type="button" data-ct="note" aria-pressed="false">📝 Nota</button>
         </div>
         <button class="cap-btn" id="capBtn">Cattura</button>
       </div>
@@ -990,7 +990,7 @@ body.res-open .toast{bottom:auto;top:calc(14px + env(safe-area-inset-top, 0px))}
     </div>
 
     <footer>
-      <div class="stamp">TestaLibera · versione 63 · tutto resta su questo dispositivo</div>
+      <div class="stamp">TestaLibera · versione 64 · tutto resta su questo dispositivo</div>
     </footer>
   </section>
 
@@ -1085,8 +1085,8 @@ body.res-open .toast{bottom:auto;top:calc(14px + env(safe-area-inset-top, 0px))}
     <div class="sheet-head">
       <div class="sheet-title" id="edKind" style="flex:1" hidden>Impegno</div>
       <div class="seg-ctl" id="edType" style="flex:1;max-width:280px">
-        <button data-type="note" aria-pressed="false">Appunto</button>
-        <button data-type="task" aria-pressed="false">Da fare</button>
+        <button data-type="note" aria-pressed="false">Nota</button>
+        <button data-type="task" aria-pressed="false">Impegno</button>
       </div>
       <button class="sheet-close primary" id="edClose">Fatto</button>
     </div>
@@ -1425,13 +1425,13 @@ body.res-open .toast{bottom:auto;top:calc(14px + env(safe-area-inset-top, 0px))}
           <p>La Home è <b>un grande foglio a righe</b>: serve solo a scrivere al volo quello che ti passa per la testa. Non c'è altro, così non ti distrai.</p>
           <ul>
             <li><b>In alto</b>: il foglio dove scrivi.</li>
-            <li><b>In fondo al foglio</b>: i tasti <b>✓ Impegno</b> e <b>📝 Annota</b> e il bottone viola <b>Cattura</b>.</li>
+            <li><b>In fondo al foglio</b>: i tasti <b>✓ Impegno</b> e <b>📝 Nota</b> e il bottone viola <b>Cattura</b>.</li>
             <li><b>Sotto il foglio</b>: il tasto <b>"🧠 Svuota la testa"</b>, che apri quando hai tanti pensieri insieme.</li>
           </ul>
           <p>Le cose con una data, quelle in ritardo e "Chiudi la giornata" sono nella sezione <b>Impegni</b> (l'icona del calendario nella barra in basso). Gli appunti sono in <b>Appunti</b>.</p>
           <h5>Cattura</h5>
           <p>Sotto quello che scrivi c'è una fila di <b>raccolte</b> (Nessuna, Personale, Lavoro…): tocca quella giusta <b>prima</b> di toccare Cattura e la cosa va subito lì, senza doverla spostare dopo. Esempio: scrivi "preventivo per il tetto", tocchi <b>Lavoro</b>, poi <b>Cattura</b>. Dopo ogni cattura torna su "Nessuna", così non ti sbagli la volta dopo. Se la fila è lunga, scorrila con il dito.</p>
-          <p>In fondo al foglio, dentro, ci sono due bottoni: <b>✓ Impegno</b> e <b>📝 Annota</b>. Scegli cosa stai scrivendo e poi tocca <b>Cattura</b>: la cosa finisce già nel posto giusto. L'app si ricorda l'ultima scelta che hai fatto.</p>
+          <p>In fondo al foglio, dentro, ci sono due bottoni: <b>✓ Impegno</b> e <b>📝 Nota</b>. Scegli cosa stai scrivendo e poi tocca <b>Cattura</b>: la cosa finisce già nel posto giusto. L'app si ricorda l'ultima scelta che hai fatto.</p>
           <p>Il posto dove <b>butti dentro tutto al volo</b>: un'idea, una cosa da ricordare, un impegno. Scrivi e tocca <b>Cattura</b>, senza pensare a dove metterlo. Il tasto Invio della tastiera va a capo.</p>
           <ul>
             <li>Quello che scrivi qui diventa una cosa da fare.</li>
@@ -1727,7 +1727,7 @@ body.res-open .toast{bottom:auto;top:calc(14px + env(safe-area-inset-top, 0px))}
         <div class="hbody">
           <p>Tocca qualsiasi elemento per aprire la sua scheda. <b>Tutto si salva da solo</b> mentre scrivi: quando hai finito tocca "Fatto" in alto.</p>
           <ul>
-            <li><b>Appunto / Da fare</b> (in alto): scegli che tipo di elemento è. Puoi cambiarlo quando vuoi, in tutte e due le direzioni: un appunto può diventare un impegno e un impegno può tornare appunto. Esempio: "idea regalo per il compleanno" nata come impegno → tocca <b>Appunto</b>. Titolo, testo, data e raccolta restano uguali. Se l'impegno era già fatto o si ripeteva, l'app ti avvisa prima.</li>
+            <li><b>Nota / Impegno</b> (in alto): scegli che tipo di elemento è. Puoi cambiarlo quando vuoi, in tutte e due le direzioni: una nota può diventare un impegno e un impegno può tornare nota. Esempio: "idea regalo per il compleanno" nata come impegno → tocca <b>Nota</b>. Titolo, testo, data e raccolta restano uguali. Se l'impegno era già fatto o si ripeteva, l'app ti avvisa prima.</li>
             <li><b>Titolo e descrizione</b>: tocca il riquadro del titolo (quello con la matita) per cambiarlo. La descrizione può essere lunga quanto vuoi. Puoi scriverci i tag con #. Se le righe iniziano con un trattino, diventano una <b>lista da spuntare</b>.</li>
             <li><b>Raccolta</b>: in quale cassetto metterlo. "Cattura" vuol dire "lo sistemo dopo". La raccolta decide anche il <b>colore della casella</b>: per esempio tutte le cose di Lavoro sono sfumate di blu, quelle di Casa di verde. Le cose senza raccolta restano bianche.</li>
             <li><b>Quando</b>: data e ora. Se metti solo l'ora, la data diventa oggi. "Togli data e ora" le cancella.</li>
@@ -2070,7 +2070,7 @@ body.res-open .toast{bottom:auto;top:calc(14px + env(safe-area-inset-top, 0px))}
         <div class="status" id="stStatus"><i></i><span></span></div>
         <p id="stLast" style="margin:8px 0 0"></p>
         <p id="stProt" style="margin:6px 0 0;font-size:13px" hidden></p>
-        <p style="margin:6px 0 0;font-size:12px;color:var(--ink-faint)">Versione 63</p>
+        <p style="margin:6px 0 0;font-size:12px;color:var(--ink-faint)">Versione 64</p>
       </div>
       <div class="card">
         <h4>Fai un backup</h4>
@@ -4302,12 +4302,12 @@ $("edType").querySelectorAll("button").forEach(b=>b.onclick=()=>{
     it.task=toTask;
     if(!it.task){ if(it.id===S.focusId){S.focusId=null;resetTimer();} it.done=false; it.completedAt=null; it.repeat=""; }
     touch(it); save(); fillEditor(); renderAll();
-    toast(it.task?"Ora è un impegno da fare":"Ora è un appunto");
+    toast(it.task?"Ora è un impegno":"Ora è una nota");
   };
   // impegno → appunto: se era già fatto o si ripeteva, lo diciamo prima
   if(!toTask&&(it.done||it.repeat)){
     const what=[it.done?"non sarà più segnato come fatto":"",it.repeat?"non si ripeterà più":""].filter(Boolean).join(" e ");
-    askConfirm(`Farlo diventare un appunto?\n\nIl titolo, il testo, la data e la raccolta restano uguali, ma ${what}.`,go,"Sì, diventa appunto");
+    askConfirm(`Farlo diventare una nota?\n\nIl titolo, il testo, la data e la raccolta restano uguali, ma ${what}.`,go,"Sì, diventa nota");
   } else go();
 });
 $("edDone").onclick=()=>{const it=find(edId);if(!it)return;const was=it.done;closeSheet("edSheet");if(was)undone(it);else markDone(it);};
