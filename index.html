@@ -446,8 +446,10 @@ button{cursor:pointer}
 .ed-label{display:block;font-family:var(--display);font-size:10.5px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--ink-faint);margin-bottom:6px}
 .ed-label span{text-transform:none;letter-spacing:0;font-weight:400;font-family:var(--body);font-size:11.5px;margin-left:4px}
 .ed-title-wrap{position:relative}
-.ed-title-wrap svg{position:absolute;right:13px;top:50%;transform:translateY(-50%);color:var(--ink-faint);pointer-events:none}
-.ed-title{width:100%;border:1px solid var(--line);background:var(--surface);border-radius:13px;font-family:var(--display);font-size:19px;font-weight:600;padding:12px 42px 12px 13px;letter-spacing:-.01em;min-height:50px}
+.ed-title-wrap svg{position:absolute;right:13px;top:15px;color:var(--ink-faint);pointer-events:none}
+.ed-title{width:100%;border:1px solid var(--line);background:var(--surface);border-radius:13px;font-family:var(--display);font-size:19px;font-weight:600;padding:12px 42px 12px 13px;letter-spacing:-.01em;min-height:50px;
+  display:block;resize:none;overflow:hidden;line-height:1.3;color:var(--ink);white-space:pre-wrap;word-break:normal;overflow-wrap:break-word;hyphens:none}
+/* titolo lungo: va a capo tra le parole e il riquadro si allunga (la matita resta in alto) */
 .ed-title:focus{outline:none;border-color:var(--violet);box-shadow:0 0 0 3px var(--violet-soft)}
 .ed-title::placeholder,.ed-body::placeholder{color:var(--ink-faint)}
 .ed-body{width:100%;min-height:130px;border:1px solid var(--line);background:var(--surface);border-radius:13px;padding:12px 13px;font-size:15px;line-height:1.55;resize:vertical}
@@ -988,7 +990,7 @@ body.res-open .toast{bottom:auto;top:calc(14px + env(safe-area-inset-top, 0px))}
     </div>
 
     <footer>
-      <div class="stamp">TestaLibera · versione 62 · tutto resta su questo dispositivo</div>
+      <div class="stamp">TestaLibera · versione 63 · tutto resta su questo dispositivo</div>
     </footer>
   </section>
 
@@ -1091,7 +1093,7 @@ body.res-open .toast{bottom:auto;top:calc(14px + env(safe-area-inset-top, 0px))}
     <div class="sheet-body">
       <label class="ed-label" for="edTitle">Titolo <span>tocca per modificarlo</span></label>
       <div class="ed-title-wrap">
-        <input class="ed-title" id="edTitle" type="text" placeholder="Scrivi il titolo" autocomplete="off">
+        <textarea class="ed-title" id="edTitle" rows="1" placeholder="Scrivi il titolo" autocomplete="off" enterkeyhint="done" spellcheck="true"></textarea>
         <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M13.5 6.5l4 4"/></svg>
       </div>
       <div id="edResBox" class="res-box" hidden>
@@ -1735,6 +1737,7 @@ body.res-open .toast{bottom:auto;top:calc(14px + env(safe-area-inset-top, 0px))}
             <li><b>Primo passo</b> (solo per le cose da fare): il gesto più piccolo possibile per cominciare. Esempio: invece di "fare la dichiarazione", scrivi "aprire la cartella dei documenti".</li>
             <li><b>Fatto significa…</b> (solo per le cose da fare): decidi prima quando una cosa è finita, così non continui a sistemarla all'infinito.</li>
             <li><b>Fissa in alto</b>: la tiene in cima negli Appunti.</li>
+            <li><b>Titolo</b>: se è lungo va a capo da solo tra una parola e l'altra e il riquadro si allunga, così lo leggi tutto. Il tasto Invio della tastiera chiude la tastiera.</li>
             <li>I tasti in fondo: <b>Segna come fatto</b> ed <b>Elimina</b> (la cosa va nel Cestino).</li>
           </ul>
           <p>Se apri una scheda nuova e la chiudi senza scrivere nulla, sparisce da sola.</p>
@@ -2067,7 +2070,7 @@ body.res-open .toast{bottom:auto;top:calc(14px + env(safe-area-inset-top, 0px))}
         <div class="status" id="stStatus"><i></i><span></span></div>
         <p id="stLast" style="margin:8px 0 0"></p>
         <p id="stProt" style="margin:6px 0 0;font-size:13px" hidden></p>
-        <p style="margin:6px 0 0;font-size:12px;color:var(--ink-faint)">Versione 62</p>
+        <p style="margin:6px 0 0;font-size:12px;color:var(--ink-faint)">Versione 63</p>
       </div>
       <div class="card">
         <h4>Fai un backup</h4>
@@ -3154,12 +3157,12 @@ function newItem(p,focusBody){
   const it=mkItem(p); S.items.unshift(it); save(); openEditor(it.id,true,focusBody);
 }
 function openEditor(id,isNew,focusBody){
-  edId=id; edNew=!!isNew; fillEditor(); openSheet("edSheet");
+  edId=id; edNew=!!isNew; fillEditor(); openSheet("edSheet"); setTimeout(edTitleGrow,30);
   if(isNew) setTimeout(()=>$(focusBody?"edBody":"edTitle").focus(),280);
 }
 function fillEditor(){
   const it=find(edId); if(!it) return;
-  $("edTitle").value=it.title; $("edBody").value=it.body;
+  $("edTitle").value=it.title; $("edBody").value=it.body; requestAnimationFrame(edTitleGrow);
   $("edType").querySelectorAll("button").forEach(b=>b.setAttribute("aria-pressed",String((b.dataset.type==="task")===it.task)));
   $("edType").style.display=""; $("edKind").hidden=true; // si può passare da Appunto a Da fare e anche al contrario
   $("edCol").innerHTML=`<option value="">Cattura (da sistemare)</option>`+S.cols.map(c=>`<option value="${esc(c.id)}">${esc(c.name)}</option>`).join("");
@@ -4241,7 +4244,13 @@ $("habBtn").onclick=addHabit; $("habInput").addEventListener("keydown",e=>{if(e.
 $("colAdd").onclick=addCol; $("colInput").addEventListener("keydown",e=>{if(e.key==="Enter")addCol();});
 
 const edIt=()=>find(edId);
-$("edTitle").oninput=e=>{edField("title",e.target.value);const it=edIt();if(it)updEdWhen(it);};
+// il titolo è su una riga sola come testo (niente "a capo"), ma si vede su più righe se è lungo
+function edTitleGrow(){const t=$("edTitle");t.style.height="auto";t.style.height=(t.scrollHeight+2)+"px";}
+$("edTitle").oninput=e=>{
+  const t=e.target; if(/\n/.test(t.value)){const p=t.selectionStart;t.value=t.value.replace(/\s*\n\s*/g," ");t.selectionStart=t.selectionEnd=Math.min(p,t.value.length);}
+  edTitleGrow(); edField("title",t.value);const it=edIt();if(it)updEdWhen(it);};
+$("edTitle").addEventListener("keydown",e=>{if(e.key==="Enter"){e.preventDefault();e.target.blur();}});
+window.addEventListener("resize",()=>{if($("edSheet").classList.contains("show"))edTitleGrow();});
 $("edBody").oninput=e=>{edField("body",e.target.value);const it=edIt();if(it){renderEdList(it);updEdWhen(it);}};
 $("edCol").onchange=e=>edField("col",e.target.value||null);
 $("edDate").onchange=e=>{
