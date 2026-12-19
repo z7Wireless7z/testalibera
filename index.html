@@ -270,10 +270,21 @@ button{cursor:pointer}
 .chips.tags .pill.on{background:var(--violet);color:var(--on-accent);border-color:var(--violet)}
 
 /* calendar */
-.cal-head{display:flex;align-items:center;gap:8px;margin-top:18px}
-.cal-title{font-family:var(--display);font-size:20px;font-weight:600;flex:1;text-transform:capitalize;margin:0}
-.cal-nav{width:38px;height:38px;border-radius:11px;border:1px solid var(--line);background:var(--surface);color:var(--ink-soft);font-size:18px;line-height:1}
-.cal-today{height:38px;border-radius:11px;border:1px solid var(--line);background:var(--surface);color:var(--ink);font-family:var(--display);font-weight:600;font-size:13px;padding:0 12px}
+.cal-head{display:flex;align-items:center;gap:6px;margin-top:18px}
+/* tasto per aprire il mese intero / ridurre alla settimana */
+.cal-size{height:38px;border-radius:11px;border:1px solid var(--line-strong);background:var(--sunk);color:var(--ink);font-family:var(--display);font-weight:600;font-size:13px;padding:0 11px;display:flex;align-items:center;gap:5px;white-space:nowrap;flex-shrink:0}
+.cal-size svg{flex-shrink:0}
+.cal-head.big .cal-size{width:34px;height:34px;padding:0;justify-content:center}
+.cal-head.big .cal-title{font-size:17px}
+.cal-head.big .cal-nav{width:34px;height:34px}
+.cal-head.big .cal-today{height:34px;padding:0 10px}
+.cal-head.big .cal-size span{display:none}
+.cal-head:not(.big) .cal-today,.cal-head:not(.big) .cal-nav{display:none}
+.cal-grid.week{animation:calIn .25s ease-out}
+@keyframes calIn{from{opacity:.4;transform:translateY(-4px)}to{opacity:1;transform:none}}
+.cal-title{font-family:var(--display);font-size:20px;font-weight:600;flex:1;min-width:0;white-space:nowrap;text-transform:capitalize;margin:0}
+.cal-nav{width:38px;height:38px;flex-shrink:0;border-radius:11px;border:1px solid var(--line);background:var(--surface);color:var(--ink-soft);font-size:18px;line-height:1}
+.cal-today{flex-shrink:0;height:38px;border-radius:11px;border:1px solid var(--line);background:var(--surface);color:var(--ink);font-family:var(--display);font-weight:600;font-size:13px;padding:0 12px}
 .cal-dow,.cal-grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px}
 .cal-dow{margin-top:14px;margin-bottom:4px}
 .cal-dow span{text-align:center;font-family:var(--display);font-size:11px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--ink-faint)}
@@ -977,7 +988,7 @@ body.res-open .toast{bottom:auto;top:calc(14px + env(safe-area-inset-top, 0px))}
     </div>
 
     <footer>
-      <div class="stamp">TestaLibera · versione 61 · tutto resta su questo dispositivo</div>
+      <div class="stamp">TestaLibera · versione 62 · tutto resta su questo dispositivo</div>
     </footer>
   </section>
 
@@ -1007,8 +1018,9 @@ body.res-open .toast{bottom:auto;top:calc(14px + env(safe-area-inset-top, 0px))}
       <button class="wk-x" id="eveX" aria-label="Non oggi">×</button>
     </div>
 
-    <div class="cal-head">
+    <div class="cal-head" id="calHead">
       <h2 class="cal-title" id="calTitle"></h2>
+      <button class="cal-size" id="calSize" type="button"></button>
       <button class="cal-today" id="calToday">Oggi</button>
       <button class="cal-nav" id="calPrev" aria-label="Mese precedente">‹</button>
       <button class="cal-nav" id="calNext" aria-label="Mese successivo">›</button>
@@ -1501,7 +1513,8 @@ body.res-open .toast{bottom:auto;top:calc(14px + env(safe-area-inset-top, 0px))}
       <details class="hsec" id="h-cal">
         <summary><span class="hico">▦</span><span class="htitle">Impegni<small>le tue cose con una data e la chiusura della sera</small></span><span class="hchev">›</span></summary>
         <div class="hbody">
-          <p>È la sezione con <b>l'icona del calendario</b> nella barra in basso (prima era la freccetta). Mostra il mese intero. Compaiono qui <b>solo gli elementi con una data</b>.</p>
+          <p>È la sezione con <b>l'icona del calendario</b> nella barra in basso (prima era la freccetta). Compaiono qui <b>solo gli elementi con una data</b>.</p>
+          <p>Di solito il calendario è <b>ridotto</b>: vedi solo la riga della <b>settimana di oggi</b>, così resta più spazio per la giornata. Tocca <b>"Mese intero ⌄"</b> (accanto al nome del mese) per vedere tutto il mese: compaiono anche i tasti <b>Oggi</b>, <b>‹</b> e <b>›</b> per cambiare mese. Tocca <b>⌃</b> (Riduci) per tornare alla settimana di oggi. L'app si ricorda come l'hai lasciato.</p>
           <p>In fondo alla pagina c'è il riquadro <b>"La sera: chiudi la giornata"</b>. Dopo le 18 in cima compare anche l'avviso "È sera: chiudi la giornata?". Quando è pronta, in cima trovi anche <b>"La tua settimana"</b>.</p>
           <h5>Come si legge</h5>
           <ul>
@@ -2054,7 +2067,7 @@ body.res-open .toast{bottom:auto;top:calc(14px + env(safe-area-inset-top, 0px))}
         <div class="status" id="stStatus"><i></i><span></span></div>
         <p id="stLast" style="margin:8px 0 0"></p>
         <p id="stProt" style="margin:6px 0 0;font-size:13px" hidden></p>
-        <p style="margin:6px 0 0;font-size:12px;color:var(--ink-faint)">Versione 61</p>
+        <p style="margin:6px 0 0;font-size:12px;color:var(--ink-faint)">Versione 62</p>
       </div>
       <div class="card">
         <h4>Fai un backup</h4>
@@ -2997,23 +3010,37 @@ let calSel=today();
 function renderCal(){
   renderBanner();
   $("eveBanner").hidden=!(new Date().getHours()>=18&&S.closedDay!==today()&&S.eveHidden!==today());
+  // di base il calendario è ridotto: solo la riga della settimana di oggi. Il tasto lo apre a mese intero.
+  const big=!!S.calBig, N=big?42:7, t0=today();
+  $("calHead").classList.toggle("big",big);
+  $("calSize").innerHTML=big?'<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 15l6-6 6 6"/></svg><span>Riduci</span>':'<span>Mese intero</span><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>';
+  $("calSize").setAttribute("aria-label",big?"Riduci a una settimana":"Apri il mese intero");
+  $("calSize").setAttribute("aria-expanded",String(big));
+  let start;
+  if(big){
+    const first=new Date(calCursor.getFullYear(),calCursor.getMonth(),1);
+    start=addDays(first,-((first.getDay()+6)%7));
+  } else {
+    const mon=d=>{const x=parseYmd(d);return addDays(x,-((x.getDay()+6)%7));};
+    const wk=mon(t0), sameWeek=ymd(mon(calSel))===ymd(wk);
+    start=sameWeek?wk:mon(calSel); // se hai scelto un giorno di un'altra settimana, mostra quella
+    const ref=parseYmd(sameWeek?t0:calSel); calCursor=new Date(ref.getFullYear(),ref.getMonth(),1);
+  }
   $("calTitle").textContent=MONTHS[calCursor.getMonth()]+" "+calCursor.getFullYear();
-  const first=new Date(calCursor.getFullYear(),calCursor.getMonth(),1);
-  const start=addDays(first,-((first.getDay()+6)%7));
   const map={}, vmap={}; S.items.forEach(i=>{const d=i.date||(i.done&&i.completedAt?ymd(new Date(i.completedAt)):"");if(d)(map[d]=map[d]||[]).push(i);});
-  const from=ymd(start), to=ymd(addDays(start,41));
+  const from=ymd(start), to=ymd(addDays(start,N-1));
   const qFrom=calSel<from?calSel:from, qTo=calSel>to?calSel:to;
   S.items.forEach(i=>occurrences(i,qFrom,qTo).forEach(ds=>{(vmap[ds]=vmap[ds]||[]).push(i);}));
-  const g=$("calGrid"); g.innerHTML=""; const t=today();
-  for(let k=0;k<42;k++){
+  const g=$("calGrid"); g.innerHTML=""; g.classList.toggle("week",!big); const t=today();
+  for(let k=0;k<N;k++){
     const d=addDays(start,k), ds=ymd(d), its=(map[ds]||[]).sort(byTime), vits=vmap[ds]||[];
     const b=document.createElement("button");
-    b.className="cal-cell"+(d.getMonth()!==calCursor.getMonth()?" out":"")+(ds===t?" today":"")+(ds===calSel?" sel":"");
+    b.className="cal-cell"+(big&&d.getMonth()!==calCursor.getMonth()?" out":"")+(ds===t?" today":"")+(ds===calSel?" sel":"");
     const colOf=i=>safeColor((colById(i.col)||{}).color);
     const dots=its.map(i=>({i,f:i.done})).concat(vits.map(i=>({i,f:true}))).slice(0,3).map(o=>{const c=colOf(o.i);return `<i${o.f?' class="faint"':""}${c?` style="background:${c}"`:""}></i>`;}).join("");
     b.innerHTML=`<span>${d.getDate()}</span><span class="dots">${dots}</span>`;
     b.setAttribute("aria-label",dayLabel(ds,true)+(its.length?", "+its.length+" elementi":""));
-    b.onclick=()=>{calSel=ds;if(d.getMonth()!==calCursor.getMonth()){calCursor=new Date(d.getFullYear(),d.getMonth(),1);}renderCal();};
+    b.onclick=()=>{calSel=ds;if(big&&d.getMonth()!==calCursor.getMonth()){calCursor=new Date(d.getFullYear(),d.getMonth(),1);}renderCal();};
     g.appendChild(b);
   }
   qdModeSync();
@@ -4191,6 +4218,12 @@ $("fab").onclick=()=>{
 $("apSearch").addEventListener("input",e=>{apQuery=e.target.value;renderAppunti();});
 $("calPrev").onclick=()=>calMove(-1); $("calNext").onclick=()=>calMove(1);
 $("calToday").onclick=()=>{calCursor=new Date();calCursor.setDate(1);calSel=today();renderCal();};
+$("calSize").onclick=()=>{
+  S.calBig=!S.calBig;
+  if(!S.calBig) calSel=today(); // ridotto = si torna alla settimana di oggi
+  const d=parseYmd(calSel); calCursor=new Date(d.getFullYear(),d.getMonth(),1);
+  save(); renderCal();
+};
 document.querySelectorAll(".qd-mode button").forEach(b=>b.onclick=()=>{S.qdMode=b.dataset.m;save();renderView();});
 $("qnSave").onclick=$("qnX").onclick=()=>closeSheet("qnSheet");
 $("qnDel").onclick=()=>{$("qnText").value="";closeSheet("qnSheet");};
