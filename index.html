@@ -196,8 +196,11 @@ button{cursor:pointer}
 .cap-type{display:flex;background:var(--sunk);border-radius:13px;padding:3px;gap:3px;flex:1 1 auto;min-width:0}
 .cap-type button{flex:1;border:none;background:transparent;border-radius:10px;padding:10px 6px;font-family:var(--display);font-weight:600;font-size:13.5px;color:var(--ink-soft);white-space:nowrap}
 .cap-type button[aria-pressed="true"]{background:var(--surface);color:var(--ink);box-shadow:var(--shadow-sm)}
-.cap-type button[data-ct="note"][aria-pressed="true"]{color:color-mix(in srgb,var(--violet) 70%,var(--ink))}
-.cap-type button[data-ct="task"][aria-pressed="true"]{color:color-mix(in srgb,var(--green) 70%,var(--ink))}
+/* Impegno = verde, Nota = arancio-giallo: scritta e bordino sottile dello stesso colore (Home e scheda uguali) */
+:root{--nota:#A8650B}
+:root[data-tl="dark"]{--nota:#F2B23E}
+.cap-type button[data-ct="task"][aria-pressed="true"],.cap-type button[data-type="task"][aria-pressed="true"]{color:color-mix(in srgb,var(--green) 70%,var(--ink));box-shadow:inset 0 0 0 1.5px color-mix(in srgb,var(--green) 80%,var(--surface)),var(--shadow-sm)}
+.cap-type button[data-ct="note"][aria-pressed="true"],.cap-type button[data-type="note"][aria-pressed="true"]{color:var(--nota);box-shadow:inset 0 0 0 1.5px color-mix(in srgb,var(--nota) 85%,var(--surface)),var(--shadow-sm)}
 .capture .cap-hint{margin-top:6px}
 /* scelta della raccolta (Personale, Lavoro…) direttamente nel foglio */
 .cap-cols{display:flex;gap:6px;overflow-x:auto;margin-top:10px;padding:2px 0 4px;scrollbar-width:none}
@@ -427,6 +430,12 @@ button{cursor:pointer}
 .sheet-sub{font-size:12px;color:var(--ink-faint)}
 .sheet-close{margin-left:auto;background:var(--surface);border:1px solid var(--line);height:34px;min-width:34px;border-radius:10px;font-size:14px;color:var(--ink-soft);padding:0 10px;font-family:var(--display);font-weight:600}
 .sheet-close.primary{background:var(--ink);color:var(--paper);border-color:var(--ink)}
+/* testa della scheda: [✓ Impegno | 📝 Nota]  [✓ verde]  [✕] */
+.ed-type{flex:1;max-width:300px}
+.ed-type button{padding:9px 6px}
+.ed-ok{margin-left:auto;width:42px;height:40px;border-radius:12px;border:none;background:var(--green);color:#fff;display:flex;align-items:center;justify-content:center;flex-shrink:0;box-shadow:var(--shadow-sm)}
+:root[data-tl="dark"] .ed-ok{color:#0E2A1C}
+.ed-x{width:40px;height:40px;border-radius:12px;border:1px solid var(--line);background:var(--surface);color:var(--ink-soft);display:flex;align-items:center;justify-content:center;flex-shrink:0;margin-left:6px}
 .sheet-body{overflow-y:auto;padding:14px 16px calc(28px + env(safe-area-inset-bottom, 0px));-webkit-overflow-scrolling:touch}
 
 /* editor */
@@ -990,7 +999,7 @@ body.res-open .toast{bottom:auto;top:calc(14px + env(safe-area-inset-top, 0px))}
     </div>
 
     <footer>
-      <div class="stamp">TestaLibera · versione 65 · tutto resta su questo dispositivo</div>
+      <div class="stamp">TestaLibera · versione 66 · tutto resta su questo dispositivo</div>
     </footer>
   </section>
 
@@ -1084,21 +1093,18 @@ body.res-open .toast{bottom:auto;top:calc(14px + env(safe-area-inset-top, 0px))}
   <div class="sheet" role="dialog" aria-label="Modifica">
     <div class="sheet-head">
       <div class="sheet-title" id="edKind" style="flex:1" hidden>Impegno</div>
-      <div class="seg-ctl" id="edType" style="flex:1;max-width:280px">
-        <button data-type="task" aria-pressed="false">Impegno</button>
-        <button data-type="note" aria-pressed="false">Nota</button>
+      <div class="cap-type ed-type" id="edType" role="group" aria-label="Che cos'è?">
+        <button type="button" data-type="task" aria-pressed="false">✓ Impegno</button>
+        <button type="button" data-type="note" aria-pressed="false">📝 Nota</button>
       </div>
-      <button class="sheet-close primary" id="edClose">Fatto</button>
+      <button class="ed-ok" id="edClose" aria-label="Fatto: conferma e chiudi" title="Fatto"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></button>
+      <button class="ed-x" id="edX" aria-label="Chiudi" title="Chiudi"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
     </div>
     <div class="sheet-body">
       <label class="ed-label" for="edTitle">Titolo <span>tocca per modificarlo</span></label>
       <div class="ed-title-wrap">
         <textarea class="ed-title" id="edTitle" rows="1" placeholder="Scrivi il titolo" autocomplete="off" enterkeyhint="done" spellcheck="true"></textarea>
         <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M13.5 6.5l4 4"/></svg>
-      </div>
-      <div id="edResBox" class="res-box" hidden>
-        <label class="ed-label" for="edRes">Risultato <span id="edResHint">com'è andata</span></label>
-        <textarea class="ed-body ed-res" id="edRes" rows="2" placeholder="Es. oggi ho fatto petto · arrivati 1.450 €"></textarea>
       </div>
       <label class="ed-label" for="edBody" style="margin-top:14px">Descrizione <span id="edBodyHint">facoltativa</span></label>
       <div class="checklist" id="edList" hidden></div>
@@ -1108,6 +1114,10 @@ body.res-open .toast{bottom:auto;top:calc(14px + env(safe-area-inset-top, 0px))}
         <button id="edEditText">✎ Modifica il testo</button>
         <button id="edUnList">Togli la lista</button>
         <button id="edResetList">Togli tutte le spunte</button>
+      </div>
+      <div id="edResBox" class="res-box" hidden>
+        <label class="ed-label" for="edRes">Risultato <span id="edResHint">com'è andata</span></label>
+        <textarea class="ed-body ed-res" id="edRes" rows="2" placeholder="Es. oggi ho fatto petto · arrivati 1.450 €"></textarea>
       </div>
 
       <div class="field">
@@ -1725,9 +1735,9 @@ body.res-open .toast{bottom:auto;top:calc(14px + env(safe-area-inset-top, 0px))}
       <details class="hsec" id="h-scheda">
         <summary><span class="hico">☰</span><span class="htitle">La scheda di un elemento<small>cosa succede quando ne apri uno</small></span><span class="hchev">›</span></summary>
         <div class="hbody">
-          <p>Tocca qualsiasi elemento per aprire la sua scheda. <b>Tutto si salva da solo</b> mentre scrivi: quando hai finito tocca "Fatto" in alto.</p>
+          <p>Tocca qualsiasi elemento per aprire la sua scheda. <b>Tutto si salva da solo</b> mentre scrivi: quando hai finito tocca il tasto verde <b>✓</b> in alto. La <b>✕</b> accanto chiude la scheda (anche lei tiene quello che hai scritto).</p>
           <ul>
-            <li><b>Impegno / Nota</b> (in alto): scegli che tipo di elemento è. Puoi cambiarlo quando vuoi, in tutte e due le direzioni: una nota può diventare un impegno e un impegno può tornare nota. Esempio: "idea regalo per il compleanno" nata come impegno → tocca <b>Nota</b>. Titolo, testo, data e raccolta restano uguali. Se l'impegno era già fatto o si ripeteva, l'app ti avvisa prima.</li>
+            <li><b>✓ Impegno / 📝 Nota</b> (in alto, come nella Home): scegli che tipo di elemento è. Quello scelto ha la scritta e il bordino colorati: <b>verde</b> per l'impegno, <b>arancio-giallo</b> per la nota. Puoi cambiarlo quando vuoi, in tutte e due le direzioni. Esempio: "idea regalo per il compleanno" nata come impegno → tocca <b>Nota</b>. Titolo, testo, data e raccolta restano uguali. Se l'impegno era già fatto o si ripeteva, l'app ti avvisa prima.</li>
             <li><b>Titolo e descrizione</b>: tocca il riquadro del titolo (quello con la matita) per cambiarlo. La descrizione può essere lunga quanto vuoi. Puoi scriverci i tag con #. Se le righe iniziano con un trattino, diventano una <b>lista da spuntare</b>.</li>
             <li><b>Raccolta</b>: in quale cassetto metterlo. "Cattura" vuol dire "lo sistemo dopo". La raccolta decide anche il <b>colore della casella</b>: per esempio tutte le cose di Lavoro sono sfumate di blu, quelle di Casa di verde. Le cose senza raccolta restano bianche.</li>
             <li><b>Quando</b>: data e ora. Se metti solo l'ora, la data diventa oggi. "Togli data e ora" le cancella.</li>
@@ -1737,6 +1747,7 @@ body.res-open .toast{bottom:auto;top:calc(14px + env(safe-area-inset-top, 0px))}
             <li><b>Primo passo</b> (solo per le cose da fare): il gesto più piccolo possibile per cominciare. Esempio: invece di "fare la dichiarazione", scrivi "aprire la cartella dei documenti".</li>
             <li><b>Fatto significa…</b> (solo per le cose da fare): decidi prima quando una cosa è finita, così non continui a sistemarla all'infinito.</li>
             <li><b>Fissa in alto</b>: la tiene in cima negli Appunti.</li>
+            <li>L'ordine dei campi è: <b>Titolo</b>, poi <b>Descrizione</b>, poi <b>Risultato</b> (com'è andata, per gli impegni).</li>
             <li><b>Titolo</b>: se è lungo va a capo da solo tra una parola e l'altra e il riquadro si allunga, così lo leggi tutto. Il tasto Invio della tastiera chiude la tastiera.</li>
             <li>I tasti in fondo: <b>Segna come fatto</b> ed <b>Elimina</b> (la cosa va nel Cestino).</li>
           </ul>
@@ -2070,7 +2081,7 @@ body.res-open .toast{bottom:auto;top:calc(14px + env(safe-area-inset-top, 0px))}
         <div class="status" id="stStatus"><i></i><span></span></div>
         <p id="stLast" style="margin:8px 0 0"></p>
         <p id="stProt" style="margin:6px 0 0;font-size:13px" hidden></p>
-        <p style="margin:6px 0 0;font-size:12px;color:var(--ink-faint)">Versione 65</p>
+        <p style="margin:6px 0 0;font-size:12px;color:var(--ink-faint)">Versione 66</p>
       </div>
       <div class="card">
         <h4>Fai un backup</h4>
@@ -4319,6 +4330,7 @@ $("edDel").onclick=()=>{
   });
 };
 $("edClose").onclick=()=>closeSheet("edSheet");
+$("edX").onclick=()=>closeSheet("edSheet"); // le modifiche sono già salvate mentre scrivi: ✓ e ✕ chiudono tutti e due
 
 $("archBtn").onclick=()=>{renderArchive();openSheet("archSheet");};
 function openHelp(target){
