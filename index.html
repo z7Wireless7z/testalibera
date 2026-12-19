@@ -448,6 +448,8 @@ button{cursor:pointer}
 .sheet-body{overflow-y:auto;padding:14px 16px calc(28px + env(safe-area-inset-bottom, 0px));-webkit-overflow-scrolling:touch}
 
 /* editor */
+.btn-done-ok{background:var(--green);border-color:var(--green);color:#fff}
+:root[data-tl="dark"] .btn-done-ok{color:#0E2A1C}
 .res-box{margin-top:14px;background:var(--green-soft);border-radius:15px;padding:12px 12px 10px}
 .res-box .ed-label{color:var(--green)}
 .res-box .ed-label span{color:var(--ink-soft)}
@@ -1008,7 +1010,7 @@ body.res-open .toast{bottom:auto;top:calc(14px + env(safe-area-inset-top, 0px))}
     </div>
 
     <footer>
-      <div class="stamp">TestaLibera · versione 68 · tutto resta su questo dispositivo</div>
+      <div class="stamp">TestaLibera · versione 69 · tutto resta su questo dispositivo</div>
     </footer>
   </section>
 
@@ -1315,7 +1317,8 @@ body.res-open .toast{bottom:auto;top:calc(14px + env(safe-area-inset-top, 0px))}
         <textarea class="ed-body ed-res" id="resText" rows="3" placeholder="Es. oggi ho fatto petto · arrivati 1.450 € · deciso di partire lunedì"></textarea>
       </div>
       <p style="font-size:12.5px;color:var(--ink-faint);margin:8px 2px 14px">Lo ritrovi in Impegni, nei Completati e nella tua settimana.</p>
-      <div class="res-btns"><button class="btn btn-quiet" id="resSkip">Salta</button><button class="btn btn-primary" id="resSave">Salva risultato</button></div>
+      <div class="res-btns"><button class="btn btn-quiet" id="resUndo">Annulla</button><button class="btn btn-primary btn-done-ok" id="resSave">✓ Confermo, è fatta</button></div>
+      <p style="font-size:12px;color:var(--ink-faint);margin:10px 2px 0;text-align:center"><b>Annulla</b> toglie la spunta: la cosa torna da fare.</p>
     </div>
   </div>
 </div>
@@ -1759,7 +1762,7 @@ body.res-open .toast{bottom:auto;top:calc(14px + env(safe-area-inset-top, 0px))}
             <li><b>Primo passo</b> (solo per le cose da fare): il gesto più piccolo possibile per cominciare. Esempio: invece di "fare la dichiarazione", scrivi "aprire la cartella dei documenti".</li>
             <li><b>Fatto significa…</b> (solo per le cose da fare): decidi prima quando una cosa è finita, così non continui a sistemarla all'infinito.</li>
             <li><b>Fissa in alto</b>: la tiene in cima negli Appunti.</li>
-            <li>L'ordine dei campi è: <b>Titolo</b>, poi <b>Descrizione</b>, poi <b>Risultato</b> (com'è andata, per gli impegni).</li>
+            <li>L'ordine dei campi è: <b>Titolo</b>, poi <b>Descrizione</b>. Il <b>Risultato</b> (com'è andata) compare solo nelle cose già fatte.</li>
             <li><b>Titolo</b>: se è lungo va a capo da solo tra una parola e l'altra e il riquadro si allunga, così lo leggi tutto. Il tasto Invio della tastiera chiude la tastiera.</li>
             <li>I tasti in fondo: <b>Segna come fatto</b> ed <b>Elimina</b> (la cosa va nel Cestino).</li>
           </ul>
@@ -1770,8 +1773,13 @@ body.res-open .toast{bottom:auto;top:calc(14px + env(safe-area-inset-top, 0px))}
       <details class="hsec" id="h-res">
         <summary><span class="hico">✎</span><span class="htitle">Risultato<small>scrivi com'è andata e ritrovalo nel calendario</small></span><span class="hchev">›</span></summary>
         <div class="hbody">
-          <p>Ogni cosa da fare ha una sezione verde chiamata <b>Risultato</b>. Ci scrivi <b>com'è andata</b>.</p>
-          <p><b>Appena spunti una cosa</b>, si apre da sola la pagina "Fatto! Com'è andata?": scrivi il risultato e tocca <b>Salva risultato</b>, oppure tocca <b>Salta</b> se non serve. Puoi sempre aggiungerlo o cambiarlo dopo, aprendo la cosa.</p>
+          <p>Il <b>Risultato</b> è dove scrivi <b>com'è andata</b>. Nella scheda di un impegno da fare non c'è: compare quando lo segni come fatto.</p>
+          <p><b>Appena spunti una cosa</b> (il quadratino nell'elenco, oppure <b>"Segna come fatto"</b> in fondo alla scheda) si apre da sola la pagina "Fatto! Com'è andata?":</p>
+          <ul>
+            <li>scrivi il risultato (se vuoi) e tocca <b>✓ Confermo, è fatta</b>;</li>
+            <li>se l'hai spuntata per sbaglio tocca <b>Annulla</b>: la spunta si toglie e la cosa torna da fare.</li>
+          </ul>
+          <p>Puoi aggiungere o cambiare il risultato anche dopo, aprendo la cosa fatta.</p>
           <h5>Esempi</h5>
           <ul>
             <li>Palestra → Risultato: <b>"oggi ho fatto petto"</b></li>
@@ -2093,7 +2101,7 @@ body.res-open .toast{bottom:auto;top:calc(14px + env(safe-area-inset-top, 0px))}
         <div class="status" id="stStatus"><i></i><span></span></div>
         <p id="stLast" style="margin:8px 0 0"></p>
         <p id="stProt" style="margin:6px 0 0;font-size:13px" hidden></p>
-        <p style="margin:6px 0 0;font-size:12px;color:var(--ink-faint)">Versione 68</p>
+        <p style="margin:6px 0 0;font-size:12px;color:var(--ink-faint)">Versione 69</p>
       </div>
       <div class="card">
         <h4>Fai un backup</h4>
@@ -2665,20 +2673,22 @@ function markDone(it,sure,quiet){
     }
     const h=habitOf(it), early=it.date>today(), undo=completeRepeat(it);
     save(); renderAll(); if(navigator.vibrate)navigator.vibrate(30);
-    toast("Fatto"+(h&&!early?", spuntata anche l'abitudine":"")+". Torna "+dayLabel(it.date).toLowerCase(),"Annulla",()=>{undo();save();renderAll();closeRes();});
-    if(!quiet&&lastCopy) askResult(lastCopy);
+    const back=()=>{undo();save();renderAll();closeRes();};
+    toast("Fatto"+(h&&!early?", spuntata anche l'abitudine":"")+". Torna "+dayLabel(it.date).toLowerCase(),"Annulla",back);
+    if(!quiet&&lastCopy) askResult(lastCopy,back);
     return;
   }
   it.done=true; it.completedAt=nowIso(); touch(it);
   if(it.id===S.focusId){S.focusId=null;resetTimer();}
   save(); renderAll(); if(navigator.vibrate)navigator.vibrate(30);
-  toast("Spostato nei Completati","Annulla",()=>{it.done=false;it.completedAt=null;save();renderAll();closeRes();});
-  if(!quiet) askResult(it);
+  const back=()=>{it.done=false;it.completedAt=null;save();renderAll();closeRes();};
+  toast("Spostato nei Completati","Annulla",back);
+  if(!quiet) askResult(it,back);
 }
 // ---------- risultato subito dopo aver spuntato ----------
-let resItem=null;
-function askResult(it){
-  if(!it) return; resItem=it;
+let resItem=null, resBack=null;
+function askResult(it,back){
+  if(!it) return; resItem=it; resBack=back||null; $("resUndo").hidden=!resBack;
   $("resWhat").textContent=it.title||firstLine(it.body)||"(senza titolo)";
   const ta=$("resText"); ta.value=it.result||"";
   setTimeout(()=>{openSheet("resSheet");document.body.classList.add("res-open");setTimeout(()=>ta.focus(),250);},120);
@@ -2689,7 +2699,9 @@ function saveResult(){
   if(v!==(it.result||"")){it.result=v;touch(it);save();renderAll();if(v)toast("Risultato salvato ✓");}
   closeRes();
 }
-function closeRes(){resItem=null;closeSheet("resSheet");document.body.classList.remove("res-open");}
+function closeRes(){resItem=null;resBack=null;closeSheet("resSheet");document.body.classList.remove("res-open");}
+// "Annulla" nella finestra del risultato: la cosa NON viene segnata come fatta
+function undoDoneFromRes(){const b=resBack; closeRes(); if(b){b(); toast("Annullato: è di nuovo da fare");}}
 function revertOcc(c){
   const parent=c.fromId?S.items.find(i=>i.id===c.fromId):null;
   S.items=S.items.filter(x=>x!==c);
@@ -3259,7 +3271,7 @@ function updEdWhen(it){
   $("edRepHelp").textContent=!it.repeat?"":it.task?"Quando la segni come fatta, torna da sola: la prossima volta è "+dayLabel(nextOcc(it),true)+".":"La nota ricompare da sola nel calendario: la prossima volta è "+dayLabel(nextOcc(it),true)+".";
   $("edDurBox").hidden=!it.task||it.done;
   if(!$("edDurBox").hidden){const dp=$("edDur");dp.innerHTML=durPickHTML(it.dur||0);dp.querySelectorAll("button").forEach(b=>b.onclick=()=>{it.dur=+b.dataset.m;touch(it);save();updEdWhen(it);});}
-  const rb=$("edResBox"); rb.hidden=!(it.task||it.fromId);
+  const rb=$("edResBox"); rb.hidden=!it.done; // il risultato si scrive quando la segni come fatta: nella scheda compare solo per le cose già fatte
   if(!rb.hidden){
     const day=it.fromId?(it.occDate||it.date):it.date;
     $("edResHint").textContent=it.repeat
@@ -4582,7 +4594,7 @@ function renderDump(){
 }
 $("dumpOpen").onclick=openDump;
 $("resSave").onclick=saveResult;
-$("resSkip").onclick=closeRes;
+$("resUndo").onclick=undoDoneFromRes;
 $("resX").onclick=closeRes;
 $("resSheet").addEventListener("click",e=>{if(e.target.id==="resSheet")closeRes();});
 
