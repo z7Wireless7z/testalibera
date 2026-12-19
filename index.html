@@ -430,6 +430,13 @@ button{cursor:pointer}
 .sheet-sub{font-size:12px;color:var(--ink-faint)}
 .sheet-close{margin-left:auto;background:var(--surface);border:1px solid var(--line);height:34px;min-width:34px;border-radius:10px;font-size:14px;color:var(--ink-soft);padding:0 10px;font-family:var(--display);font-weight:600}
 .sheet-close.primary{background:var(--ink);color:var(--paper);border-color:var(--ink)}
+/* "Pezzi" chiuso di base: si apre con la freccetta */
+.fold-head{display:flex;align-items:center;justify-content:space-between;width:100%;background:var(--sunk);border:1px solid var(--line);border-radius:12px;padding:10px 12px;color:var(--ink-soft)}
+.fold-head .flabel{margin:0}
+.fold-head .opt{text-transform:none;letter-spacing:0;font-weight:500;margin-left:6px}
+.fold-chev{transition:transform .2s;flex-shrink:0}
+.fold-head[aria-expanded="true"] .fold-chev{transform:rotate(180deg)}
+.fold-head[aria-expanded="true"]{margin-bottom:10px}
 /* testa della scheda: [✓ Impegno | 📝 Nota]  [✓ verde]  [✕] */
 .ed-type{flex:1;max-width:300px}
 .ed-type button{padding:9px 6px}
@@ -999,7 +1006,7 @@ body.res-open .toast{bottom:auto;top:calc(14px + env(safe-area-inset-top, 0px))}
     </div>
 
     <footer>
-      <div class="stamp">TestaLibera · versione 66 · tutto resta su questo dispositivo</div>
+      <div class="stamp">TestaLibera · versione 67 · tutto resta su questo dispositivo</div>
     </footer>
   </section>
 
@@ -1173,13 +1180,15 @@ body.res-open .toast{bottom:auto;top:calc(14px + env(safe-area-inset-top, 0px))}
 
       <div id="edTaskBox" class="task-box" hidden>
         <div class="field">
-          <span class="flabel">Pezzi</span>
+          <button type="button" class="fold-head" id="edSubsHead" aria-expanded="false" aria-controls="edSubsBody"><span class="flabel">Pezzi <span class="opt" id="edSubsCount"></span></span><svg class="fold-chev" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button>
+          <div id="edSubsBody" hidden>
           <div class="subs" id="edSubs"></div>
           <div class="sub-add">
             <input type="text" id="edSubIn" placeholder="Aggiungi un pezzo…" autocomplete="off" enterkeyhint="done">
             <button id="edSubAdd" aria-label="Aggiungi pezzo">+</button>
           </div>
           <div class="help">Spezza una cosa grande in passi piccoli. Spunta un pezzo quando l'hai fatto.</div>
+          </div>
         </div>
         <div class="field">
           <label for="edStep">Primo passo (ridicolmente piccolo)</label>
@@ -1735,15 +1744,15 @@ body.res-open .toast{bottom:auto;top:calc(14px + env(safe-area-inset-top, 0px))}
       <details class="hsec" id="h-scheda">
         <summary><span class="hico">☰</span><span class="htitle">La scheda di un elemento<small>cosa succede quando ne apri uno</small></span><span class="hchev">›</span></summary>
         <div class="hbody">
-          <p>Tocca qualsiasi elemento per aprire la sua scheda. <b>Tutto si salva da solo</b> mentre scrivi: quando hai finito tocca il tasto verde <b>✓</b> in alto. La <b>✕</b> accanto chiude la scheda (anche lei tiene quello che hai scritto).</p>
+          <p>Tocca qualsiasi elemento per aprire la sua scheda. Le modifiche valgono <b>solo quando tocchi la ✓ verde</b> in alto. Se chiudi con la <b>✕</b>, con il gesto "indietro" o toccando fuori dalla scheda, tutto torna com'era prima. Se l'hai chiusa per sbaglio, tocca subito <b>"Salvale"</b> nel messaggio in basso.</p>
           <ul>
             <li><b>✓ Impegno / 📝 Nota</b> (in alto, come nella Home): scegli che tipo di elemento è. Quello scelto ha la scritta e il bordino colorati: <b>verde</b> per l'impegno, <b>arancio-giallo</b> per la nota. Puoi cambiarlo quando vuoi, in tutte e due le direzioni. Esempio: "idea regalo per il compleanno" nata come impegno → tocca <b>Nota</b>. Titolo, testo, data e raccolta restano uguali. Se l'impegno era già fatto o si ripeteva, l'app ti avvisa prima.</li>
             <li><b>Titolo e descrizione</b>: tocca il riquadro del titolo (quello con la matita) per cambiarlo. La descrizione può essere lunga quanto vuoi. Puoi scriverci i tag con #. Se le righe iniziano con un trattino, diventano una <b>lista da spuntare</b>.</li>
             <li><b>Raccolta</b>: in quale cassetto metterlo. "Cattura" vuol dire "lo sistemo dopo". La raccolta decide anche il <b>colore della casella</b>: per esempio tutte le cose di Lavoro sono sfumate di blu, quelle di Casa di verde. Le cose senza raccolta restano bianche.</li>
             <li><b>Quando</b>: data e ora. Se metti solo l'ora, la data diventa oggi. "Togli data e ora" le cancella.</li>
-            <li><b>Si ripete</b> (solo per le cose da fare): ogni giorno, settimana, mese o anno.</li>
+            <li><b>Si ripete</b>: ogni giorno, settimana, mese o anno. Vale per gli impegni e anche per le note: una nota che si ripete ricompare da sola nel calendario (es. "leggere il contatore" ogni mese).</li>
             <li><b>Aggiungi a Google Calendar</b>: compare quando c'è una data. Serve per farti avvisare dal telefono.</li>
-            <li><b>Pezzi</b> (solo per le cose da fare): per spezzare una cosa grande in passi piccoli.</li>
+            <li><b>Pezzi</b> (solo per gli impegni): per spezzare una cosa grande in passi piccoli. È chiuso: tocca la riga "Pezzi" con la <b>freccetta ⌄</b> per aprirlo. Ogni volta che riapri la scheda torna chiuso.</li>
             <li><b>Primo passo</b> (solo per le cose da fare): il gesto più piccolo possibile per cominciare. Esempio: invece di "fare la dichiarazione", scrivi "aprire la cartella dei documenti".</li>
             <li><b>Fatto significa…</b> (solo per le cose da fare): decidi prima quando una cosa è finita, così non continui a sistemarla all'infinito.</li>
             <li><b>Fissa in alto</b>: la tiene in cima negli Appunti.</li>
@@ -1852,7 +1861,7 @@ body.res-open .toast{bottom:auto;top:calc(14px + env(safe-area-inset-top, 0px))}
           <p>Le cose grandi, tipo "sistemare il garage", fanno venire voglia di rimandare. Se le spezzi in <b>pezzi piccoli</b> diventano facili da iniziare.</p>
           <h5>Come si fa</h5>
           <ul>
-            <li>Apri una cosa da fare. Nella parte "Pezzi" scrivi un passo e tocca <b>+</b>. Aggiungine quanti vuoi.</li>
+            <li>Apri una cosa da fare. Tocca la riga <b>"Pezzi ⌄"</b> per aprirla, scrivi un passo e tocca <b>+</b>. Aggiungine quanti vuoi. Poi tocca la ✓ verde per salvare.</li>
             <li>Esempio per il garage: svuotare gli scaffali, buttare il cartone, pulire il pavimento.</li>
             <li>Puoi spuntare un pezzo, correggere il testo o toglierlo con la <b>×</b>.</li>
           </ul>
@@ -2081,7 +2090,7 @@ body.res-open .toast{bottom:auto;top:calc(14px + env(safe-area-inset-top, 0px))}
         <div class="status" id="stStatus"><i></i><span></span></div>
         <p id="stLast" style="margin:8px 0 0"></p>
         <p id="stProt" style="margin:6px 0 0;font-size:13px" hidden></p>
-        <p style="margin:6px 0 0;font-size:12px;color:var(--ink-faint)">Versione 66</p>
+        <p style="margin:6px 0 0;font-size:12px;color:var(--ink-faint)">Versione 67</p>
       </div>
       <div class="card">
         <h4>Fai un backup</h4>
@@ -2250,7 +2259,7 @@ function occurrences(it,from,to){
 function setRepeat(it,rep,every){
   it.repeat=REP[rep]?rep:"";
   it.repEvery=it.repeat&&it.repeat!=="weekdays"?Math.min(365,Math.max(1,parseInt(every,10)||1)):1;
-  if(it.repeat){it.task=true;if(!it.date)it.date=today();it.repDay=parseYmd(it.date).getDate();}
+  if(it.repeat){if(!it.date)it.date=today();it.repDay=parseYmd(it.date).getDate();} // anche una nota può ripetersi: resta nota
 }
 
 // ---------- liste con spunte (righe che iniziano con - ) ----------
@@ -2833,7 +2842,7 @@ function completeFocus(){
 function setFocus(id){
   const it=find(id); if(!it) return;
   it.task=true; S.focusId=id; resetTimer(); timerShown=false; durOpen=false; save();
-  closeSheet("edSheet"); switchTab("oggi");
+  edCommit=true; closeSheet("edSheet"); switchTab("oggi");
   setTimeout(()=>$("now").scrollIntoView({behavior:"smooth",block:"center"}),60);
   toast("Ora pensa solo a questo.");
 }
@@ -3167,8 +3176,11 @@ let edId=null, edNew=false;
 function newItem(p,focusBody){
   const it=mkItem(p); S.items.unshift(it); save(); openEditor(it.id,true,focusBody);
 }
+// Le modifiche nella scheda valgono SOLO se tocchi la ✓ verde. Con la ✕, il gesto "indietro" o un tocco fuori, tutto torna com'era.
+let edSnap=null, edCommit=false;
 function openEditor(id,isNew,focusBody){
-  edId=id; edNew=!!isNew; fillEditor(); openSheet("edSheet"); setTimeout(edTitleGrow,30);
+  edId=id; edNew=!!isNew; edCommit=false; const it0=find(id); edSnap=it0?JSON.parse(JSON.stringify(it0)):null;
+  setSubsOpen(false); fillEditor(); openSheet("edSheet"); setTimeout(edTitleGrow,30);
   if(isNew) setTimeout(()=>$(focusBody?"edBody":"edTitle").focus(),280);
 }
 function fillEditor(){
@@ -3217,6 +3229,7 @@ function renderEdList(it){
 }
 function renderEdSubs(it){
   const box=$("edSubs"); box.innerHTML="";
+  const ns=(it.subs||[]).length, nd=(it.subs||[]).filter(x=>x.done).length; $("edSubsCount").textContent=ns?`${nd}/${ns} fatti`:"";
   it.subs.forEach((s,k)=>{
     const r=document.createElement("div"); r.className="sub-row"+(s.done?" on":"");
     r.innerHTML=`<button class="chk${s.done?" on":""}" aria-label="${s.done?"Segna come da fare":"Segna come fatto"}">${s.done?"✓":""}</button><input type="text" value="${esc(s.text)}" aria-label="Pezzo ${k+1}"><button class="sub-x" aria-label="Elimina pezzo">×</button>`;
@@ -3233,7 +3246,7 @@ function addSub(){
   it.subs.push({id:uid(),text:v,done:false}); i.value=""; touch(it); save(); renderEdSubs(it); i.focus();
 }
 function updEdWhen(it){
-  $("edRepWrap").hidden=!it.task;
+  $("edRepWrap").hidden=false; // "Si ripete" c'è sia per gli impegni sia per le note
   const sel=$("edRep").value, showEvery=!!it.repeat&&it.repeat!=="weekdays"&&sel!=="alt";
   $("edEveryBox").hidden=!showEvery;
   if(showEvery){
@@ -3241,7 +3254,7 @@ function updEdWhen(it){
     if(document.activeElement!==$("edEvery")) $("edEvery").value=n;
     $("edEveryUnit").textContent=n===1?U[0]:U[1];
   }
-  $("edRepHelp").textContent=it.repeat?"Quando la segni come fatta, torna da sola: la prossima volta è "+dayLabel(nextOcc(it),true)+".":"";
+  $("edRepHelp").textContent=!it.repeat?"":it.task?"Quando la segni come fatta, torna da sola: la prossima volta è "+dayLabel(nextOcc(it),true)+".":"La nota ricompare da sola nel calendario: la prossima volta è "+dayLabel(nextOcc(it),true)+".";
   $("edDurBox").hidden=!it.task||it.done;
   if(!$("edDurBox").hidden){const dp=$("edDur");dp.innerHTML=durPickHTML(it.dur||0);dp.querySelectorAll("button").forEach(b=>b.onclick=()=>{it.dur=+b.dataset.m;touch(it);save();updEdWhen(it);});}
   const rb=$("edResBox"); rb.hidden=!(it.task||it.fromId);
@@ -3267,6 +3280,7 @@ function updEdWhen(it){
 function renderEdSw(it){ // il colore ora lo decide la raccolta: niente più colore scelto a mano
   return;
 }
+function setSubsOpen(open){$("edSubsBody").hidden=!open;$("edSubsHead").setAttribute("aria-expanded",String(open));}
 function renderEdActions(it){
   $("edTaskBox").hidden=!it.task;
   $("edDone").hidden=!it.task;
@@ -3274,7 +3288,16 @@ function renderEdActions(it){
 }
 function edField(key,val){const it=find(edId);if(!it)return;it[key]=val;touch(it);save();}
 function onEditorClosed(){
-  const it=find(edId);
+  let it=find(edId);
+  if(!edCommit&&it){
+    if(edNew){ S.items=S.items.filter(i=>i.id!==it.id); save(); it=null; }
+    else if(edSnap&&JSON.stringify(it)!==JSON.stringify(edSnap)){
+      const changed=it, snap=edSnap, k=S.items.indexOf(it); if(k>-1) S.items[k]=snap; save(); it=snap;
+      // se hai chiuso per sbaglio, "Salvale" rimette le modifiche
+      toast("Modifiche non salvate","Salvale",()=>{const j=S.items.findIndex(x=>x.id===snap.id);if(j>-1){S.items[j]=changed;save();renderAll();}});
+    }
+  }
+  edSnap=null;
   if(it&&edNew&&!it.title.trim()&&!it.body.trim()){S.items=S.items.filter(i=>i.id!==it.id);save();}
   else if(it&&!it.title.trim()&&it.body.trim()){it.title=firstLine(it.body).slice(0,80);save();}
   edId=null; edNew=false; renderAll();
@@ -4311,17 +4334,17 @@ $("edType").querySelectorAll("button").forEach(b=>b.onclick=()=>{
   if(toTask===it.task) return;
   const go=()=>{
     it.task=toTask;
-    if(!it.task){ if(it.id===S.focusId){S.focusId=null;resetTimer();} it.done=false; it.completedAt=null; it.repeat=""; }
+    if(!it.task){ if(it.id===S.focusId){S.focusId=null;resetTimer();} it.done=false; it.completedAt=null; }
     touch(it); save(); fillEditor(); renderAll();
     toast(it.task?"Ora è un impegno":"Ora è una nota");
   };
   // impegno → appunto: se era già fatto o si ripeteva, lo diciamo prima
-  if(!toTask&&(it.done||it.repeat)){
-    const what=[it.done?"non sarà più segnato come fatto":"",it.repeat?"non si ripeterà più":""].filter(Boolean).join(" e ");
+  if(!toTask&&it.done){
+    const what="non sarà più segnato come fatto";
     askConfirm(`Farlo diventare una nota?\n\nIl titolo, il testo, la data e la raccolta restano uguali, ma ${what}.`,go,"Sì, diventa nota");
   } else go();
 });
-$("edDone").onclick=()=>{const it=find(edId);if(!it)return;const was=it.done;closeSheet("edSheet");if(was)undone(it);else markDone(it);};
+$("edDone").onclick=()=>{const it=find(edId);if(!it)return;const was=it.done;edCommit=true;closeSheet("edSheet");if(was)undone(it);else markDone(it);};
 $("edDel").onclick=()=>{
   const it=find(edId); if(!it) return; const label=it.title||firstLine(it.body)||"(senza titolo)";
   askConfirm(`Sei sicuro di voler eliminare questo ${it.task?"impegno":"appunto"}?\n\n"${label}"\n\nLo ritrovi nel Cestino.`,()=>{
@@ -4329,8 +4352,9 @@ $("edDel").onclick=()=>{
     toast("Spostato nel Cestino","Annulla",()=>{restoreItems([it.id]);});
   });
 };
-$("edClose").onclick=()=>closeSheet("edSheet");
-$("edX").onclick=()=>closeSheet("edSheet"); // le modifiche sono già salvate mentre scrivi: ✓ e ✕ chiudono tutti e due
+$("edClose").onclick=()=>{edCommit=true;closeSheet("edSheet");};            // ✓ verde: salva le modifiche
+$("edX").onclick=()=>closeSheet("edSheet");                                    // ✕: chiude SENZA salvare
+$("edSubsHead").onclick=()=>setSubsOpen($("edSubsBody").hidden);
 
 $("archBtn").onclick=()=>{renderArchive();openSheet("archSheet");};
 function openHelp(target){
