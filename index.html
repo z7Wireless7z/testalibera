@@ -473,6 +473,8 @@ button{cursor:pointer}
 .ed-title:focus{outline:none;border-color:var(--violet);box-shadow:0 0 0 3px var(--violet-soft)}
 .ed-title::placeholder,.ed-body::placeholder{color:var(--ink-faint)}
 .ed-body{width:100%;min-height:130px;border:1px solid var(--line);background:var(--surface);border-radius:13px;padding:12px 13px;font-size:15px;line-height:1.55;resize:vertical}
+/* Descrizione: parte alta una riga e si allunga quanto il testo */
+.ed-body.ed-desc{min-height:0;height:auto;resize:none;overflow:hidden;display:block}
 .ed-body:focus{outline:none;border-color:var(--violet);box-shadow:0 0 0 3px var(--violet-soft)}
 .share-card{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:16px;margin-bottom:10px}
 .share-top{display:flex;align-items:center;gap:14px}
@@ -779,6 +781,8 @@ a.toast-action{text-decoration:none}
 /* cattura intelligente */
 .cap-hint{display:flex;align-items:center;flex-wrap:wrap;gap:6px;font-size:13px;color:var(--ink-soft);min-width:0}
 .cap-hint b{font-family:var(--display);font-size:12px;font-weight:600;color:var(--violet);background:var(--violet-soft);border-radius:7px;padding:3px 8px}
+.cap-hint b.hl{color:color-mix(in srgb,var(--green) 70%,var(--ink));background:var(--green-soft)}
+.cap-hint .hl-items{font-weight:600;color:var(--ink);overflow-wrap:anywhere}
 .rev-open{margin-left:auto;background:var(--violet-soft);color:color-mix(in srgb,var(--violet) 65%,var(--ink));border:none;border-radius:9px;padding:5px 10px;font-family:var(--display);font-weight:600;font-size:12.5px}
 
 /* rimanda */
@@ -886,6 +890,7 @@ footer .quote{font-size:13px;color:var(--ink-soft);font-style:italic;max-width:3
 .dump-row .btn{flex:1}
 .dump-date{display:inline-block;margin-top:10px;font-size:13px;font-weight:600;padding:5px 11px;border-radius:99px;background:var(--violet-soft);color:var(--ink)}
 .dump-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.rev-btn.dump-sug{width:100%;margin-bottom:8px;border:1.5px solid color-mix(in srgb,var(--green) 70%,var(--surface));background:var(--green-soft);color:color-mix(in srgb,var(--green) 70%,var(--ink))}
 .dump-when{display:flex;flex-wrap:wrap;gap:6px;justify-content:center}
 .dump-when .pill{font-size:13.5px;padding:8px 13px}
 .dump-picker{display:flex;gap:8px;align-items:center}
@@ -1010,7 +1015,7 @@ body.res-open .toast{bottom:auto;top:calc(14px + env(safe-area-inset-top, 0px))}
     </div>
 
     <footer>
-      <div class="stamp">TestaLibera · versione 69 · tutto resta su questo dispositivo</div>
+      <div class="stamp">TestaLibera · versione 70 · tutto resta su questo dispositivo</div>
     </footer>
   </section>
 
@@ -1119,7 +1124,7 @@ body.res-open .toast{bottom:auto;top:calc(14px + env(safe-area-inset-top, 0px))}
       </div>
       <label class="ed-label" for="edBody" style="margin-top:14px">Descrizione <span id="edBodyHint">facoltativa</span></label>
       <div class="checklist" id="edList" hidden></div>
-      <textarea class="ed-body" id="edBody" placeholder="Scrivi qui una nota o un commento. Usa #parola per creare un'etichetta (es. #idea)."></textarea>
+      <textarea class="ed-body ed-desc" id="edBody" rows="1" placeholder="Scrivi qui… (usa #parola per un'etichetta)"></textarea>
       <div class="list-tools" id="edListTools">
         <button id="edMakeList">☐ Trasforma in lista</button>
         <button id="edEditText">✎ Modifica il testo</button>
@@ -1454,6 +1459,16 @@ body.res-open .toast{bottom:auto;top:calc(14px + env(safe-area-inset-top, 0px))}
             <li><b>Sotto il foglio</b>: il tasto <b>"🧠 Svuota la testa"</b>, che apri quando hai tanti pensieri insieme.</li>
           </ul>
           <p>Le cose con una data, quelle in ritardo e "Chiudi la giornata" sono nella sezione <b>Impegni</b> (l'icona del calendario nella barra in basso). Gli appunti sono in <b>Appunti</b>.</p>
+          <h5>Scrivere direttamente in una lista</h5>
+          <p>Come capisce la data quando scrivi "domani alle 9", la Cattura capisce anche <b>in quale lista</b> mettere una cosa. Scrivi il nome della lista, i due punti e le voci (separate da virgole):</p>
+          <ul>
+            <li><b>"Lista supermercato: pane al cioccolato"</b> → va nella lista Supermercato.</li>
+            <li><b>"lista spesa: latte, uova"</b> → anche se la lista si chiama "Supermercato" la trova lo stesso (spesa e supermercato sono la stessa cosa), e aggiunge 2 voci.</li>
+            <li><b>"aggiungi viti alla lista ferramenta"</b> → va nella lista Ferramenta.</li>
+            <li>Va bene anche con un errore di battitura: "lista supermarcato: biscotti".</li>
+            <li>Se nessuna lista assomiglia al nome ("lista libri: …"), ne crea una nuova.</li>
+          </ul>
+          <p>Mentre scrivi, sotto compare <b>"Va nella lista: …"</b>, così vedi prima dove finirà. Se sbaglia, tocca <b>Annulla</b> nel messaggio in basso. Funziona anche in <b>Svuota la testa</b>: per quella riga compare in alto il tasto verde "Nella lista «…»".</p>
           <h5>Cattura</h5>
           <p>Sotto quello che scrivi c'è una fila di <b>raccolte</b> (Nessuna, Personale, Lavoro…): tocca quella giusta <b>prima</b> di toccare Cattura e la cosa va subito lì, senza doverla spostare dopo. Esempio: scrivi "preventivo per il tetto", tocchi <b>Lavoro</b>, poi <b>Cattura</b>. Dopo ogni cattura torna su "Nessuna", così non ti sbagli la volta dopo. Se la fila è lunga, scorrila con il dito.</p>
           <p>In fondo al foglio, dentro, ci sono due bottoni: <b>✓ Impegno</b> e <b>📝 Nota</b>. Scegli cosa stai scrivendo e poi tocca <b>Cattura</b>: la cosa finisce già nel posto giusto. L'app si ricorda l'ultima scelta che hai fatto.</p>
@@ -1750,6 +1765,7 @@ body.res-open .toast{bottom:auto;top:calc(14px + env(safe-area-inset-top, 0px))}
       <details class="hsec" id="h-scheda">
         <summary><span class="hico">☰</span><span class="htitle">La scheda di un elemento<small>cosa succede quando ne apri uno</small></span><span class="hchev">›</span></summary>
         <div class="hbody">
+          <p>La <b>Descrizione</b> parte piccola, alta una riga: man mano che scrivi si allunga da sola quanto il testo.</p>
           <p>Tocca qualsiasi elemento per aprire la sua scheda. Le modifiche valgono <b>solo quando tocchi la ✓ verde</b> in alto. Se chiudi con la <b>✕</b>, con il gesto "indietro" o toccando fuori dalla scheda, tutto torna com'era prima. Se l'hai chiusa per sbaglio, tocca subito <b>"Salvale"</b> nel messaggio in basso.</p>
           <ul>
             <li><b>✓ Impegno / 📝 Nota</b> (in alto, come nella Home): scegli che tipo di elemento è. Quello scelto ha la scritta e il bordino colorati: <b>verde</b> per l'impegno, <b>arancio-giallo</b> per la nota. Puoi cambiarlo quando vuoi, in tutte e due le direzioni. Esempio: "idea regalo per il compleanno" nata come impegno → tocca <b>Nota</b>. Titolo, testo, data e raccolta restano uguali. Se l'impegno era già fatto o si ripeteva, l'app ti avvisa prima.</li>
@@ -2101,7 +2117,7 @@ body.res-open .toast{bottom:auto;top:calc(14px + env(safe-area-inset-top, 0px))}
         <div class="status" id="stStatus"><i></i><span></span></div>
         <p id="stLast" style="margin:8px 0 0"></p>
         <p id="stProt" style="margin:6px 0 0;font-size:13px" hidden></p>
-        <p style="margin:6px 0 0;font-size:12px;color:var(--ink-faint)">Versione 69</p>
+        <p style="margin:6px 0 0;font-size:12px;color:var(--ink-faint)">Versione 70</p>
       </div>
       <div class="card">
         <h4>Fai un backup</h4>
@@ -3953,6 +3969,47 @@ const WDN={domenica:0,lunedi:1,martedi:2,mercoledi:3,giovedi:4,venerdi:5,sabato:
 const MONTHN={gennaio:0,febbraio:1,marzo:2,aprile:3,maggio:4,giugno:5,luglio:6,agosto:7,settembre:8,ottobre:9,novembre:10,dicembre:11,
   gen:0,feb:1,mar:2,apr:3,mag:4,giu:5,lug:6,ago:7,set:8,sett:8,ott:9,nov:10,dic:11};
 function validDate(y,m,d){const x=new Date(y,m,d);return x.getFullYear()===y&&x.getMonth()===m&&x.getDate()===d?x:null;}
+
+// ===== "Lista supermercato: pane al cioccolato" → la voce va nella lista giusta, anche se il nome non è preciso =====
+const LIST_SYN=[["spesa","supermercato","super","market","alimentari","conad","coop","esselunga","eurospin","lidl","despar","pam","famila","mercato","cibo"],
+  ["ferramenta","brico","bricolage","bricoman","leroy","attrezzi","cantiere"],["farmacia","medicine","medicinali"],["regali","regalo","natale"],
+  ["casa","pulizie","detersivi"],["libri","leggere","letture"],["film","serie","vedere"],["vestiti","abbigliamento"],["viaggio","valigia","vacanza"]];
+const LIST_STOP=new Set(["lista","la","il","lo","le","gli","i","di","del","della","dello","dei","delle","degli","per","da","al","alla","in","nella","mia","mio"]);
+function lnorm(t){return String(t||"").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/[^a-z0-9\s]/g," ").replace(/\s+/g," ").trim();}
+function ltoks(t){return lnorm(t).split(" ").filter(w=>w&&!LIST_STOP.has(w));}
+function lev(a,b){const m=a.length,n=b.length;if(!m)return n;if(!n)return m;let pr=Array.from({length:n+1},(_,j)=>j);
+  for(let i=1;i<=m;i++){const cu=[i];for(let j=1;j<=n;j++)cu[j]=Math.min(pr[j]+1,cu[j-1]+1,pr[j-1]+(a[i-1]===b[j-1]?0:1));pr=cu;}return pr[n];}
+function wsim(a,b){
+  if(a===b) return 1;
+  if(a.length>=4&&b.length>=4&&(a.startsWith(b)||b.startsWith(a))) return .9;         // "super" ↔ "supermercato"
+  if(LIST_SYN.some(g=>g.includes(a)&&g.includes(b))) return .85;                         // "spesa" ↔ "supermercato"
+  const d=lev(a,b); return 1-d/Math.max(a.length,b.length);                              // errori di battitura
+}
+function listScore(q,name){
+  const A=ltoks(q),B=ltoks(name); if(!A.length||!B.length) return 0;
+  const sc=A.map(a=>Math.max(...B.map(b=>wsim(a,b))));
+  return sc.reduce((x,y)=>x+y,0)/sc.length;
+}
+function bestList(q){let best=null,bs=0;S.lists.forEach(l=>{const v=listScore(q,l.name);if(v>bs){bs=v;best=l;}});return {list:best,score:bs};}
+function parseListLine(raw){
+  const v=String(raw||"").replace(/\s*\n\s*/g,", ").trim(); if(!v) return null;
+  let name=null,items=null,strong=false,m;
+  if((m=v.match(/^(?:aggiungi|metti|segna)\s+(.+?)\s+(?:alla|nella|in|sulla|nell[ae'])\s*lista\s+(?:della\s+|del\s+|di\s+|per\s+(?:la\s+|il\s+)?)?(.+)$/i))){items=m[1];name=m[2];strong=true;}
+  else if((m=v.match(/^(?:(?:aggiungi|metti)\s+)?(?:(?:alla|nella|in|sulla)\s+)?lista\s+(?:della\s+|del\s+|dei\s+|delle\s+|di\s+|per\s+(?:la\s+|il\s+)?)?(.+?)\s*[:–-]\s*(.+)$/i))){name=m[1];items=m[2];strong=true;}
+  else if((m=v.match(/^([^:]{2,30}?)\s*:\s*(.+)$/))){name=m[1];items=m[2];}
+  if(!name||!items) return null;
+  const list=items.split(/\s*[,;]\s*/).map(x=>x.trim()).filter(Boolean);
+  if(!list.length) return null;
+  const {list:l,score}=bestList(name);
+  if(l&&score>=(strong?.6:.82)) return {list:l,name:l.name,items:list,isNew:false};
+  if(strong){const nm=name.trim().replace(/^./,c=>c.toUpperCase());return {list:null,name:nm,items:list,isNew:true};}
+  return null;
+}
+function addToListParsed(L){
+  let l=L.list; if(!l){l={id:uid(),name:L.name,color:"",items:[],reset:"manual",lastReset:today()};S.lists.push(l);}
+  const added=L.items.map(t=>({id:uid(),text:t,done:false})); l.items.push(...added);
+  return {l,ids:added.map(x=>x.id),created:L.isNew};
+}
 function parseQuick(text){
   const L="(?<![\\p{L}\\p{N}])", R="(?![\\p{L}\\p{N}])";
   let s=" "+text+" ", date=null, time=null, repeat="", repDay=0, repEvery=1;
@@ -4029,6 +4086,7 @@ function parseQuick(text){
   let title=s.replace(/\s+/g," ").trim().replace(/^(?:e|ed|per|di|a|da|,|-|–)\s+/i,"").replace(/\s+(?:e|ed|per|di|a|da|il|la|,|-|–)$/i,"").replace(/^[,.\-–\s]+|[,\-–\s]+$/g,"");
   if(!title) title=text.trim();
   title=title.charAt(0).toUpperCase()+title.slice(1);
+  title=String(title||"").replace(/^[\s:;,.–-]+/,"").trim()||title; // "domani alle 9: riunione" → "riunione"
   return {title,date:date?ymd(date):"",time:time||"",repeat,repDay,repEvery};
 }
 function whenLabel(date,time,p){
@@ -4193,6 +4251,15 @@ function renderAll(){renderHeader();renderView();if($("archSheet").classList.con
 // ---------- events ----------
 function capture(){
   const i=$("capInput"), v=i.value.trim(); if(!v) return;
+  const L=parseListLine(v);
+  if(L){
+    const r=addToListParsed(L); i.value=""; S.capDraft=""; $("capHint").hidden=true; save(); renderAll();
+    toast((r.created?"Nuova lista «"+r.l.name+"»: ":"In «"+r.l.name+"»: ")+L.items.join(", "),"Annulla",()=>{
+      if(r.created) S.lists=S.lists.filter(x=>x.id!==r.l.id); else r.l.items=r.l.items.filter(x=>!r.ids.includes(x.id));
+      save(); renderAll();
+    });
+    return;
+  }
   const p=parseQuick(v.replace(/\s*\n\s*/g," "));
   const asNote=S.capType==="note";
   if(asNote){
@@ -4222,6 +4289,8 @@ function capture(){
 $("capInput").addEventListener("input",e=>{
   const v=e.target.value.trim(), h=$("capHint");
   if(!v){h.hidden=true;return;}
+  const L=parseListLine(v);
+  if(L){h.innerHTML=`<span>${L.isNew?"Nuova lista:":"Va nella lista:"}</span><b class="hl">${/^\p{Extended_Pictographic}/u.test(L.name)?"":"🛒 "}${esc(L.name)}</b><span class="hl-items">${esc(L.items.join(", "))}</span>`;h.hidden=false;return;}
   const p=parseQuick(v.replace(/\s*\n\s*/g," "));
   if(p.date){h.innerHTML=`<span>Data capita:</span><b>${esc(whenLabel(p.date,p.time,p))}</b>`;h.hidden=false;} else h.hidden=true;
 });
@@ -4293,13 +4362,14 @@ $("colAdd").onclick=addCol; $("colInput").addEventListener("keydown",e=>{if(e.ke
 
 const edIt=()=>find(edId);
 // il titolo è su una riga sola come testo (niente "a capo"), ma si vede su più righe se è lungo
-function edTitleGrow(){const t=$("edTitle");t.style.height="auto";t.style.height=(t.scrollHeight+2)+"px";}
+function edTitleGrow(){const t=$("edTitle");t.style.height="auto";t.style.height=(t.scrollHeight+2)+"px";edDescGrow();}
+function edDescGrow(){const t=$("edBody");if(!t)return;t.style.height="auto";t.style.height=(t.scrollHeight+2)+"px";}
 $("edTitle").oninput=e=>{
   const t=e.target; if(/\n/.test(t.value)){const p=t.selectionStart;t.value=t.value.replace(/\s*\n\s*/g," ");t.selectionStart=t.selectionEnd=Math.min(p,t.value.length);}
   edTitleGrow(); edField("title",t.value);const it=edIt();if(it)updEdWhen(it);};
 $("edTitle").addEventListener("keydown",e=>{if(e.key==="Enter"){e.preventDefault();e.target.blur();}});
 window.addEventListener("resize",()=>{if($("edSheet").classList.contains("show"))edTitleGrow();});
-$("edBody").oninput=e=>{edField("body",e.target.value);const it=edIt();if(it){renderEdList(it);updEdWhen(it);}};
+$("edBody").oninput=e=>{edDescGrow();edField("body",e.target.value);const it=edIt();if(it){renderEdList(it);updEdWhen(it);}};
 $("edCol").onchange=e=>edField("col",e.target.value||null);
 $("edDate").onchange=e=>{
   const it=edIt(); if(!it) return; it.date=e.target.value;
@@ -4549,6 +4619,7 @@ function renderDump(){
   const tmw=(()=>{const d=new Date();d.setDate(d.getDate()+1);return ymd(d);})();
   const dw=dump.when===undefined?(p.date||null):dump.when, tw=dw?p.time:null;
   const custom=dw&&dw!==today()&&dw!==tmw;
+  const DL=parseListLine(line); // "lista spesa: pane" → suggerisco subito la lista giusta
   const dcol=dump.col&&colById(dump.col)?dump.col:null;
   const pw=(v,lab)=>`<button type="button" class="pill${(v===null?!dw:dw===v)?" on":""}" data-w="${v===null?"":v}" aria-pressed="${(v===null?!dw:dw===v)}">${lab}</button>`;
   body.innerHTML=`<div class="rev-card"><div class="rev-kind">Pensiero ${dump.i+1}</div><div class="rev-title">${esc(line)}</div>${dw?`<span class="dump-date">📅 ${esc(whenLabel(dw,tw,p))}</span>`:""}</div>
@@ -4557,6 +4628,7 @@ function renderDump(){
     ${dump.picking?`<div class="rev-sub dump-picker"><input type="date" id="dumpDate" aria-label="Scegli il giorno" value="${custom?dw:tmw}"><button class="btn btn-violet" id="dumpDateGo">Va bene</button></div>`:""}
     ${S.cols.length?`<p class="rev-q">In quale raccolta?</p><div class="dump-cols">${colPills(dcol,"data-dc")}</div>`:""}
     <p class="rev-q">Dove lo mettiamo?</p>
+    ${DL?`<button class="rev-btn dump-sug" data-d="listsug">${/^\p{Extended_Pictographic}/u.test(DL.name)?"":"🛒 "}${DL.isNew?"Nuova lista":"Nella lista"} «${esc(DL.name)}»<small>${esc(DL.items.join(", "))}</small></button>`:""}
     <div class="dump-grid">
       <button class="rev-btn day" data-d="task">✓ Da fare<small>${[dw?esc(dayLabel(dw)):"senza data"].concat(dcol?[esc(colById(dcol).name)]:[]).join(" · ")}</small></button>
       <button class="rev-btn day" data-d="note">📝 Appunto<small>${[dw?esc(dayLabel(dw)):"da ricordare"].concat(dcol?[esc(colById(dcol).name)]:[]).join(" · ")}</small></button>
@@ -4574,7 +4646,8 @@ function renderDump(){
     note:()=>{const it=mkItem({title:p.date?p.title:line,task:false,date:dw,time:tw,col:dcol});S.items.unshift(it);next({k:"note",id:it.id});},
     inbox:()=>{const it=mkItem({title:line,task:true});S.items.unshift(it);next({k:"inbox",id:it.id});},
     list:()=>{dump.panel=dump.panel==="list"?null:"list";renderDump();},
-    trash:()=>next({k:"trash"})
+    trash:()=>next({k:"trash"}),
+    listsug:()=>{const r=addToListParsed(DL);next({k:"list",listId:r.l.id,xids:r.ids,newList:r.created});}
   };
   body.querySelectorAll("[data-d]").forEach(b=>b.onclick=()=>act[b.dataset.d]());
   body.querySelectorAll("[data-dc]").forEach(b=>b.onclick=()=>{dump.col=b.dataset.dc||null;renderDump();});
@@ -4588,7 +4661,7 @@ function renderDump(){
   const u=$("dumpUndo"); if(u) u.onclick=()=>{
     const r=dump.stack.pop(); if(!r) return;
     if(r.id){const k=S.items.findIndex(i=>i.id===r.id);if(k>=0)S.items.splice(k,1);}
-    if(r.listId){const l=S.lists.find(z=>z.id===r.listId);if(l)l.items=l.items.filter(x=>x.id!==r.xid);}
+    if(r.listId){const l=S.lists.find(z=>z.id===r.listId);if(l){if(r.newList)S.lists=S.lists.filter(z=>z!==l);else l.items=l.items.filter(x=>x.id!==r.xid&&!(r.xids||[]).includes(x.id));}}
     dump.n[r.k]--; dump.i--; dump.panel=null; dump.when=undefined; dump.picking=false; dump.col=null; save(); renderAll(); renderDump();
   };
 }
