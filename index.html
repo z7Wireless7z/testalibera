@@ -977,7 +977,7 @@ body.res-open .toast{bottom:auto;top:calc(14px + env(safe-area-inset-top, 0px))}
     </div>
 
     <footer>
-      <div class="stamp">TestaLibera · versione 60 · tutto resta su questo dispositivo</div>
+      <div class="stamp">TestaLibera · versione 61 · tutto resta su questo dispositivo</div>
     </footer>
   </section>
 
@@ -1712,7 +1712,7 @@ body.res-open .toast{bottom:auto;top:calc(14px + env(safe-area-inset-top, 0px))}
         <div class="hbody">
           <p>Tocca qualsiasi elemento per aprire la sua scheda. <b>Tutto si salva da solo</b> mentre scrivi: quando hai finito tocca "Fatto" in alto.</p>
           <ul>
-            <li><b>Appunto / Da fare</b> (in alto): scegli che tipo di elemento è.</li>
+            <li><b>Appunto / Da fare</b> (in alto): scegli che tipo di elemento è. Puoi cambiarlo quando vuoi, in tutte e due le direzioni: un appunto può diventare un impegno e un impegno può tornare appunto. Esempio: "idea regalo per il compleanno" nata come impegno → tocca <b>Appunto</b>. Titolo, testo, data e raccolta restano uguali. Se l'impegno era già fatto o si ripeteva, l'app ti avvisa prima.</li>
             <li><b>Titolo e descrizione</b>: tocca il riquadro del titolo (quello con la matita) per cambiarlo. La descrizione può essere lunga quanto vuoi. Puoi scriverci i tag con #. Se le righe iniziano con un trattino, diventano una <b>lista da spuntare</b>.</li>
             <li><b>Raccolta</b>: in quale cassetto metterlo. "Cattura" vuol dire "lo sistemo dopo". La raccolta decide anche il <b>colore della casella</b>: per esempio tutte le cose di Lavoro sono sfumate di blu, quelle di Casa di verde. Le cose senza raccolta restano bianche.</li>
             <li><b>Quando</b>: data e ora. Se metti solo l'ora, la data diventa oggi. "Togli data e ora" le cancella.</li>
@@ -2054,7 +2054,7 @@ body.res-open .toast{bottom:auto;top:calc(14px + env(safe-area-inset-top, 0px))}
         <div class="status" id="stStatus"><i></i><span></span></div>
         <p id="stLast" style="margin:8px 0 0"></p>
         <p id="stProt" style="margin:6px 0 0;font-size:13px" hidden></p>
-        <p style="margin:6px 0 0;font-size:12px;color:var(--ink-faint)">Versione 60</p>
+        <p style="margin:6px 0 0;font-size:12px;color:var(--ink-faint)">Versione 61</p>
       </div>
       <div class="card">
         <h4>Fai un backup</h4>
@@ -3134,7 +3134,7 @@ function fillEditor(){
   const it=find(edId); if(!it) return;
   $("edTitle").value=it.title; $("edBody").value=it.body;
   $("edType").querySelectorAll("button").forEach(b=>b.setAttribute("aria-pressed",String((b.dataset.type==="task")===it.task)));
-  $("edType").style.display=it.task?"none":""; $("edKind").hidden=!it.task;
+  $("edType").style.display=""; $("edKind").hidden=true; // si può passare da Appunto a Da fare e anche al contrario
   $("edCol").innerHTML=`<option value="">Cattura (da sistemare)</option>`+S.cols.map(c=>`<option value="${esc(c.id)}">${esc(c.name)}</option>`).join("");
   $("edCol").value=it.col||"";
   $("edDate").value=it.date||""; $("edTime").value=it.time||"";
@@ -4254,9 +4254,19 @@ $("edRes").oninput=e=>edField("result",e.target.value);
 $("edDoneDef").oninput=e=>edField("doneDef",e.target.value);
 $("edPin").onchange=e=>edField("pinned",e.target.checked);
 $("edType").querySelectorAll("button").forEach(b=>b.onclick=()=>{
-  const it=find(edId); if(!it) return; it.task=b.dataset.type==="task";
-  if(!it.task){ if(it.id===S.focusId){S.focusId=null;resetTimer();} it.done=false; it.completedAt=null; it.repeat=""; }
-  touch(it); save(); fillEditor();
+  const it=find(edId); if(!it) return; const toTask=b.dataset.type==="task";
+  if(toTask===it.task) return;
+  const go=()=>{
+    it.task=toTask;
+    if(!it.task){ if(it.id===S.focusId){S.focusId=null;resetTimer();} it.done=false; it.completedAt=null; it.repeat=""; }
+    touch(it); save(); fillEditor(); renderAll();
+    toast(it.task?"Ora è un impegno da fare":"Ora è un appunto");
+  };
+  // impegno → appunto: se era già fatto o si ripeteva, lo diciamo prima
+  if(!toTask&&(it.done||it.repeat)){
+    const what=[it.done?"non sarà più segnato come fatto":"",it.repeat?"non si ripeterà più":""].filter(Boolean).join(" e ");
+    askConfirm(`Farlo diventare un appunto?\n\nIl titolo, il testo, la data e la raccolta restano uguali, ma ${what}.`,go,"Sì, diventa appunto");
+  } else go();
 });
 $("edDone").onclick=()=>{const it=find(edId);if(!it)return;const was=it.done;closeSheet("edSheet");if(was)undone(it);else markDone(it);};
 $("edDel").onclick=()=>{
